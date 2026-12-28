@@ -23,6 +23,8 @@ const editorShortcuts: [string, string][] = [
     ['Ctrl+/', 'Toggle comment'],
     ['Alt+Up / Down', 'Move line'],
     ['Alt+Click', 'Add a cursor'],
+    ['Ctrl+D', 'Add next match'],
+    ['F8', 'Next problem'],
     ['Tab / Shift+Tab', 'Indent / outdent'],
 ]
 

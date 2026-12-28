@@ -4,7 +4,12 @@ import { EditorView } from 'codemirror'
 
 const chrome = EditorView.theme(
     {
-        '&': { height: '100%', fontSize: '15px', color: 'var(--color-ink)', backgroundColor: 'var(--color-page)' },
+        '&': {
+            height: '100%',
+            fontSize: 'var(--code-size)',
+            color: 'var(--color-ink)',
+            backgroundColor: 'var(--color-page)',
+        },
         '&.cm-focused': { outline: 'none' },
         '.cm-scroller': { fontFamily: 'var(--code-font)', lineHeight: '1.6' },
         '.cm-content': { padding: '8px 0', caretColor: 'var(--mode)' },
@@ -66,6 +71,12 @@ const chrome = EditorView.theme(
             '&:hover': { backgroundColor: '#2f565f' },
             '&:active': { backgroundImage: 'none' },
         },
+
+        '.cm-panel.cm-panel-lint ul': { fontFamily: 'var(--ui-font)' },
+        '.cm-panel.cm-panel-lint ul [aria-selected]': { backgroundColor: 'var(--color-raised)' },
+        '.cm-diagnostic': { padding: '6px 10px', fontFamily: 'var(--ui-font)' },
+        '.cm-diagnostic-error': { borderLeft: '3px solid #ff9a8a' },
+        '.cm-trailingSpace': { backgroundColor: '#ff9a8a40' },
 
         '.cm-tooltip': {
             backgroundColor: 'var(--color-panel)',
