@@ -2,27 +2,19 @@
 
 This is a living doc. Update it in the same commit as any change to behavior or design.
 
-## Files
+## How it fits together
 
-Each module has one job. `main.ts` only connects them.
+[main.ts](../src/main.ts) creates everything below and connects it.
 
-1. [main.ts](../src/main.ts) starts the app and connects buttons and commands.
-2. [editor.ts](../src/editor.ts) creates the editor and lists its extensions.
-3. [commands.ts](../src/commands.ts) lists the Space menu commands, and [palette-commands.ts](../src/palette-commands.ts) lists the command palette ones.
-4. [leader.ts](../src/leader.ts) draws the Space menu and handles its keys, and [palette.ts](../src/palette.ts) does the same for the command palette.
-5. [vim-mode.ts](../src/vim-mode.ts) turns Vim on and off and connects it to the bottom bar.
-6. [appearance.ts](../src/appearance.ts) handles fonts, text size, line wrap and line numbers.
-7. [language.ts](../src/language.ts) lists the languages and sets the current one.
-8. [format.ts](../src/format.ts) formats with Prettier.
-9. [syntax-errors.ts](../src/syntax-errors.ts) marks syntax errors.
-10. [clipboard.ts](../src/clipboard.ts) copies and pastes.
-11. [status-bar.ts](../src/status-bar.ts) updates the bottom bar.
-12. [settings.ts](../src/settings.ts) remembers choices between runs.
-13. [cheat-sheet.ts](../src/cheat-sheet.ts) holds the Vim and editor shortcut lists and draws the cheat sheet.
-14. [layout.ts](../src/layout.ts) holds the page markup.
-15. [theme.ts](../src/theme.ts) styles CodeMirror, [gutter.ts](../src/gutter.ts) builds the gutter, [themes](../src/themes/index.ts) holds the colors, and [global.css](../src/global.css) holds the font sets.
-16. [sample.ts](../src/sample.ts) is the demo text.
-17. [package.json](../package.json) is also the NW.js manifest for the built app. [nw-dev](../nw-dev/package.json) is the manifest that opens the dev server.
+1. [files.ts](../src/files.ts) owns every open file, the tabs, saving, and back and forward. It gives the editor a fresh state for each file shown, built by [editor.ts](../src/editor.ts), and carries over the text, undo history, folds and cursor. The starting files are in [mock-files.ts](../src/mock-files.ts).
+2. [typescript.ts](../src/typescript.ts) gives completion, types, errors, definitions, references and rename. The compiler runs in [typescript-worker.ts](../src/typescript-worker.ts), and each request carries the files that changed.
+3. [palette.ts](../src/palette.ts) is the one list popup. [palette-commands.ts](../src/palette-commands.ts) and [pickers.ts](../src/pickers.ts) hold what it shows.
+4. [leader.ts](../src/leader.ts) is the Space menu, and [commands.ts](../src/commands.ts) holds what it shows.
+5. [vim-mode.ts](../src/vim-mode.ts) turns Vim on and off, and [vim-keys.ts](../src/vim-keys.ts) adds our own Vim keys and `:` commands.
+6. [theme.ts](../src/theme.ts) styles CodeMirror with color variables, which come from [themes](../src/themes/index.ts). Page colors and font sets are in [global.css](../src/global.css).
+7. [package.json](../package.json) is also the NW.js manifest for the built app. [nw-dev](../nw-dev/package.json) is the manifest that opens the dev server.
+
+The other files in `src` each hold one small feature, named by the file.
 
 ## Add a command
 
@@ -39,7 +31,11 @@ Copy a file in `src/themes`, change the name and colors, and add it to the list 
 3. The Space menu is a tall panel on the right.
 4. Space opens the menu only in Normal and Visual mode, and only when Vim is not waiting for the rest of a command. With Vim off, use the Menu button.
 5. Fonts load from Google Fonts while this is a prototype. There are two sets: Atkinson Hyperlegible Next and Mono, or Instrument Sans with JetBrains Mono.
-6. NW.js comes from the global `nw` command, not from a project dependency.
+6. All files stay in memory until the user asks for real files.
+7. Closing a tab never loses text. The file and its unsaved changes stay in memory.
+8. The project checks itself with TypeScript 7, which has no JavaScript API. The editor's code help uses TypeScript 6, installed as `typescript-6`.
+9. Surround uses the mini.surround keys, so `s` no longer deletes a character and inserts. Use `cl` for that.
+10. NW.js comes from the global `nw` command, not from a project dependency.
 
 ## See also
 

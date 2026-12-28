@@ -2,6 +2,26 @@
 
 Move an item here from [the todo list](todo.md) when it works. See [the editor doc](editor.md) for how things are built.
 
+## Files in memory
+
+1. Mock files to start with. Open, create, rename, close and save work in memory only
+2. Tabs, with a dot on unsaved files, and one key back to the previous file
+3. Language picked from the file name
+4. Text, undo history, folds, cursor and scroll position kept for each file
+
+## Finding and moving
+
+1. Pickers for files, text in all files, and the outline of the current file
+2. Back and forward through places visited, across files
+3. Labels on visible words, to jump to any of them
+4. Match count while searching
+
+## Code help, for TypeScript and JavaScript
+
+1. Completion with types, and the type on hover or in the bottom bar
+2. Type errors, in TypeScript files
+3. Go to definition, a list of references, and rename in all files
+
 ## Editing
 
 1. Syntax highlighting for Markdown, HTML, CSS, JavaScript and TypeScript, plus plain text
@@ -20,12 +40,19 @@ Move an item here from [the todo list](todo.md) when it works. See [the editor d
 14. Indent guides, and trailing spaces marked
 15. Relative line numbers and line wrap toggles
 16. Text size control
+17. Sort lines, change case and remove trailing spaces
+18. Bold and italic keys in Markdown
+19. Color swatches, and marked TODO and FIXME words
 
 ## Vim
 
 1. Vim keys, on by default, with an on/off toggle
 2. Mode label, cursor and active line number colored by mode
 3. `:` commands, `/` search and pending keys shown in the bottom bar
+4. Surround: `sa` with a motion adds, `sd` deletes and `sr` replaces
+5. `jk` to leave Insert mode
+6. `:w`, `:e`, `:q`, `:wq`, `:bd` and `:format`
+7. `gd`, `gr`, `K`, `[d`, `]d`, and Ctrl+O and Ctrl+I across files
 
 ## Gutter
 
@@ -38,7 +65,7 @@ Move an item here from [the todo list](todo.md) when it works. See [the editor d
 ## Command palette
 
 1. Opens with Ctrl+Shift+P, `Space Space` or the Commands button
-2. Nested menus for theme, fonts, text size and language, with Backspace to go back
+2. Nested menus for theme, fonts, text size and files, with Backspace to go back
 3. Search that includes the commands inside menus
 4. Themes, fonts and text sizes apply while moving through the list, and Esc restores the old one
 5. Shortcuts and on/off states beside the commands, and recently used commands first

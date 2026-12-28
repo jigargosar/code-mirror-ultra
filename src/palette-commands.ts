@@ -1,9 +1,11 @@
+import { deleteTrailingWhitespace } from '@codemirror/commands'
 import { foldAll, unfoldAll } from '@codemirror/language'
 import type { EditorView } from '@codemirror/view'
 import { fontSets, showFonts, toggleRelativeNumbers, toggleWrap, type FontSet } from './appearance'
-import { languageName, languageNames, setLanguage } from './language'
+import type { App } from './commands'
 import type { PaletteEntry } from './palette'
 import { saveSettings, settings } from './settings'
+import { changeCase, sortLines } from './text-commands'
 import { showTheme, themes } from './themes'
 import { toggleVim } from './vim-mode'
 
@@ -11,13 +13,26 @@ const fontSizes = [11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28]
 const onOff = (on: boolean) => (on ? 'On' : 'Off')
 
 // Add less frequent commands here. An entry with `items` opens a menu inside the palette.
-export function createPaletteEntries(view: EditorView, openCheatSheet: () => void): PaletteEntry[] {
+export function createPaletteEntries(view: EditorView, { pickers, code, ...app }: App): PaletteEntry[] {
     function applyFonts(fonts?: FontSet, size?: number) {
         showFonts(fonts, size)
         view.requestMeasure()
     }
 
     return [
+        pickers.openFile,
+        pickers.newFile,
+        pickers.renameFile,
+        { label: 'Save', hint: 'Ctrl+S', run: app.save },
+        { label: 'Close file', hint: 'Space x', run: app.close },
+        pickers.searchText,
+        { label: 'Outline', hint: 'Space i', run: () => app.openPalette(pickers.outline) },
+        { label: 'Rename symbol', hint: 'F2', run: code.renameSymbol },
+        { label: 'Format', hint: 'Space f', run: app.format },
+        { label: 'Sort lines', run: () => sortLines(view) },
+        { label: 'Upper case', run: () => changeCase(view, (text) => text.toUpperCase()) },
+        { label: 'Lower case', run: () => changeCase(view, (text) => text.toLowerCase()) },
+        { label: 'Remove trailing spaces', run: () => deleteTrailingWhitespace(view) },
         {
             label: 'Theme',
             items: () =>
@@ -69,15 +84,6 @@ export function createPaletteEntries(view: EditorView, openCheatSheet: () => voi
                     },
                 })),
         },
-        {
-            label: 'Language',
-            items: () =>
-                languageNames.map((name) => ({
-                    label: name,
-                    current: name === languageName(),
-                    run: () => setLanguage(view, name),
-                })),
-        },
         { label: 'Line wrap', hint: onOff(settings.wrap), run: () => toggleWrap(view) },
         {
             label: 'Relative line numbers',
@@ -87,6 +93,6 @@ export function createPaletteEntries(view: EditorView, openCheatSheet: () => voi
         { label: 'Vim keys', hint: onOff(settings.vim), run: () => toggleVim(view) },
         { label: 'Fold all', hint: 'Space z m', run: () => foldAll(view) },
         { label: 'Unfold all', hint: 'Space z r', run: () => unfoldAll(view) },
-        { label: 'Shortcuts', hint: 'Space ?', run: openCheatSheet },
+        { label: 'Shortcuts', hint: 'Space ?', run: app.openCheatSheet },
     ]
 }

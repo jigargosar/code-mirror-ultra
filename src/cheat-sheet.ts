@@ -14,10 +14,18 @@ const vimShortcuts: [string, string][] = [
     ['u / Ctrl+R', 'Undo / redo'],
     ['/ then n / N', 'Search, next / previous'],
     [':s/old/new/g', 'Replace in line'],
+    ['jk', 'Leave Insert mode'],
+    ['gd / gr / K', 'Definition / references / type'],
+    ['Ctrl+O / Ctrl+I', 'Back / forward'],
+    ['[d / ]d', 'Previous / next problem'],
+    ['saiw)', 'Surround word with ()'],
+    ['sd)', 'Delete surrounding ()'],
+    [`sr)'`, `Replace () with ''`],
+    [':w / :e name / :bd', 'Save / open or create / close file'],
+    ['"+y / "+p', 'Copy / paste with the clipboard'],
 ]
 
 const editorShortcuts: [string, string][] = [
-    ['Ctrl+Shift+P', 'All commands, also with Vim on'],
     ['Ctrl+Z / Ctrl+Y', 'Undo / redo'],
     ['Ctrl+F', 'Find and replace'],
     ['Ctrl+Space', 'Autocomplete'],
@@ -29,10 +37,20 @@ const editorShortcuts: [string, string][] = [
     ['Tab / Shift+Tab', 'Indent / outdent'],
 ]
 
+const anywhereShortcuts: [string, string][] = [
+    ['Ctrl+P', 'Open file'],
+    ['Ctrl+Shift+P', 'All commands'],
+    ['Ctrl+Shift+F', 'Search all files'],
+    ['Ctrl+S', 'Save'],
+    ['F12 / Shift+F12', 'Definition / references'],
+    ['F2', 'Rename symbol'],
+]
+
 export function renderCheatSheet(menu: LeaderMenu) {
     const sections: [string, [string, string][]][] = [
         ['Space menu', leaderShortcuts(menu)],
         ['Vim', vimShortcuts],
+        ['Everywhere', anywhereShortcuts],
         ['Editor, with Vim off', editorShortcuts],
     ]
     element('cheat-columns').replaceChildren(

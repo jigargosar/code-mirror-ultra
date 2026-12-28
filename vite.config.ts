@@ -7,6 +7,9 @@ export default defineConfig({
     base: './',
     // nw-dev/package.json opens this port
     server: { port: 5199, strictPort: true },
+    // Only the worker imports it, so Vite would find it late and reload the page.
+    optimizeDeps: { include: ['typescript-6'] },
+    worker: { format: 'es' },
     plugins: [
         tailwindcss(),
         // https://github.com/ChromeDevTools/vite-plugin-devtools-json

@@ -15,29 +15,55 @@ import {
 import { foldAll, toggleFold, unfoldAll } from '@codemirror/language'
 import { nextDiagnostic, openLintPanel, previousDiagnostic } from '@codemirror/lint'
 import { gotoLine, openSearchPanel, selectNextOccurrence, selectSelectionMatches } from '@codemirror/search'
+import { copy, paste } from './clipboard'
+import type { Files } from './files'
+import { jumpToLabel } from './jump-labels'
 import type { LeaderMenu } from './leader'
+import type { PaletteMenu } from './palette'
+import type { Pickers } from './pickers'
+import type { TypeScript } from './typescript'
 
-/** Commands that change the app around the editor, supplied by main.ts. */
-export interface AppActions {
-    copy: () => void
-    format: () => void
+export interface App {
+    files: Files
+    code: TypeScript
+    pickers: Pickers
+    openPalette: (menu?: PaletteMenu) => void
     openCheatSheet: () => void
-    openPalette: () => void
-    paste: () => void
+    save: () => void
+    close: () => void
+    format: () => void
 }
 
 // Add frequent commands here. The Space menu and the cheat sheet both read this list.
 // Less frequent ones belong in palette-commands.ts.
-export const createMenu = (actions: AppActions): LeaderMenu => ({
-    ' ': { label: 'All commands', run: actions.openPalette },
+export const createMenu = ({ files, code, pickers, openPalette, ...app }: App): LeaderMenu => ({
+    ' ': { label: 'All commands', run: () => openPalette() },
+    o: { label: 'Open file', run: () => openPalette(pickers.openFile) },
+    b: { label: 'Previous file', run: () => files.open(files.names()[1] ?? files.current()) },
+    w: { label: 'Save', run: app.save },
+    x: { label: 'Close file', run: app.close },
+    '/': { label: 'Search all files', run: () => openPalette(pickers.searchText) },
+    i: { label: 'Outline', run: () => openPalette(pickers.outline) },
+    j: { label: 'Jump to a word', run: jumpToLabel },
+    g: {
+        label: 'Go and code',
+        items: {
+            d: { label: 'Go to definition', run: code.goToDefinition },
+            r: { label: 'References', run: code.findReferences },
+            n: { label: 'Rename symbol', run: code.renameSymbol },
+            t: { label: 'Show type', run: code.showType },
+            b: { label: 'Back', run: files.back },
+            f: { label: 'Forward', run: files.forward },
+        },
+    },
     u: { label: 'Undo', run: undo },
     r: { label: 'Redo', run: redo },
-    y: { label: 'Copy to clipboard', run: actions.copy },
-    p: { label: 'Paste from clipboard', run: actions.paste },
+    y: { label: 'Copy to clipboard', run: copy },
+    p: { label: 'Paste from clipboard', run: paste },
     a: { label: 'Select all', run: selectAll },
     v: { label: 'Expand selection', run: selectParentSyntax },
     c: { label: 'Toggle comment', run: toggleComment },
-    f: { label: 'Format', run: actions.format },
+    f: { label: 'Format', run: app.format },
     m: {
         label: 'Multiple cursors',
         items: {
@@ -48,7 +74,7 @@ export const createMenu = (actions: AppActions): LeaderMenu => ({
         },
     },
     s: {
-        label: 'Search',
+        label: 'Search this file',
         items: {
             s: { label: 'Find and replace', run: openSearchPanel },
             l: { label: 'Go to line', run: gotoLine },
@@ -80,5 +106,5 @@ export const createMenu = (actions: AppActions): LeaderMenu => ({
             l: { label: 'List problems', run: openLintPanel },
         },
     },
-    '?': { label: 'Shortcuts', run: actions.openCheatSheet },
+    '?': { label: 'Shortcuts', run: app.openCheatSheet },
 })

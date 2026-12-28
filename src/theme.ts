@@ -1,6 +1,6 @@
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags as t } from '@lezer/highlight'
-import { EditorView } from 'codemirror'
+import { EditorView } from '@codemirror/view'
 
 const chrome = EditorView.theme(
     {
@@ -116,6 +116,34 @@ const chrome = EditorView.theme(
         '.cm-tooltip-autocomplete ul li[aria-selected]': {
             backgroundColor: 'var(--selection)',
             color: 'var(--ink)',
+        },
+        '.cm-type-info': {
+            maxWidth: '640px',
+            maxHeight: '300px',
+            overflow: 'auto',
+            padding: '6px 10px',
+            whiteSpace: 'pre-wrap',
+            '& code': { fontFamily: 'var(--code-font)' },
+            '& p': { marginTop: '6px', fontFamily: 'var(--ui-font)', color: 'var(--muted)' },
+        },
+        '.cm-jump-label': {
+            position: 'absolute',
+            zIndex: '1',
+            padding: '0 2px',
+            borderRadius: '3px',
+            backgroundColor: 'var(--insert)',
+            color: 'var(--page)',
+            fontWeight: '600',
+        },
+        '.cm-todo': { color: 'var(--insert)', fontWeight: '600' },
+        '.cm-swatch': {
+            display: 'inline-block',
+            width: '0.8em',
+            height: '0.8em',
+            marginRight: '0.3em',
+            border: '1px solid var(--border)',
+            borderRadius: '2px',
+            verticalAlign: 'middle',
         },
         '.cm-completionMatchedText': { textDecoration: 'none', color: 'var(--mode)' },
     },

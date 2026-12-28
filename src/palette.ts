@@ -13,7 +13,12 @@ export interface PaletteCommand {
 
 export interface PaletteMenu {
     label: string
-    items: () => PaletteEntry[]
+    items: (query: string) => PaletteEntry[]
+    /** The menu answers the typed text itself, instead of having its items filtered by it. */
+    search?: boolean
+    placeholder?: string
+    /** Text to start with. */
+    initial?: () => string
 }
 
 export type PaletteEntry = PaletteCommand | PaletteMenu
@@ -39,7 +44,7 @@ const isMenu = (entry: PaletteEntry): entry is PaletteMenu => 'items' in entry
 const flatten = (entries: PaletteEntry[], prefix = ''): Row[] =>
     entries.flatMap((entry) => {
         const name = prefix + entry.label
-        return isMenu(entry) ? flatten(entry.items(), `${name}: `) : [{ name, label: name, entry }]
+        return isMenu(entry) && !entry.search ? flatten(entry.items(''), `${name}: `) : [{ name, label: name, entry }]
     })
 
 export function createPalette({ root, recent, onRun, onClose }: Options) {
@@ -59,9 +64,12 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
     }
 
     const prefix = () => path.map((menu) => `${menu.label}: `).join('')
-    const entries = () => path.at(-1)?.items() ?? root()
+    const entries = () => path.at(-1)?.items('') ?? root()
 
     function findRows(): Row[] {
+        const menu = path.at(-1)
+        if (menu?.search)
+            return menu.items(input.value).map((entry) => ({ name: entry.label, label: entry.label, entry }))
         const words = input.value.toLowerCase().split(/\s+/).filter(Boolean)
         const all = flatten(entries(), prefix())
         if (words.length) {
@@ -82,9 +90,10 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         active = path.length && !input.value && current >= 0 ? current : 0
         back.hidden = path.length === 0
         back.textContent = path.map((menu) => menu.label).join(' / ')
-        input.placeholder = path.length ? 'Choose, or Backspace to go back' : 'Search commands'
+        input.placeholder =
+            path.at(-1)?.placeholder ?? (path.length ? 'Choose, or Backspace to go back' : 'Search commands')
         list.replaceChildren(...rows.map(renderRow))
-        if (!rows.length) list.textContent = 'No matching command'
+        if (!rows.length) list.textContent = 'No results'
         select(active, preview)
     }
 
@@ -95,6 +104,7 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         button.className =
             'flex w-full items-center justify-between gap-4 rounded px-3 py-1.5 text-left aria-selected:bg-raised'
         const name = document.createElement('span')
+        name.className = 'truncate'
         name.textContent = label
         const hint = document.createElement('span')
         hint.className = 'shrink-0 text-sm text-muted'
@@ -117,21 +127,24 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
 
     function show(menus: PaletteMenu[]) {
         path = menus
-        input.value = ''
+        input.value = menus.at(-1)?.initial?.() ?? ''
         render(menus.length > 0)
         input.focus()
+        input.select()
     }
 
     function choose(index: number) {
         const row = rows[index]
         if (!row) return
         if (isMenu(row.entry)) return show([...path, row.entry])
+        const known = flatten(root()).some(({ name }) => name === row.name)
         stopPreview()
         dialog.close()
         // After closing, so a command that moves focus keeps it.
         onClose()
         row.entry.run()
-        onRun(row.name)
+        // Rows of a menu opened on its own, such as search results, cannot be found again from here.
+        if (known) onRun(row.name)
     }
 
     input.addEventListener('input', () => render(path.length > 0))
@@ -146,13 +159,15 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
     back.addEventListener('click', () => show(path.slice(0, -1)))
     dialog.addEventListener('click', (event) => event.target === dialog && dialog.close())
     dialog.addEventListener('close', () => {
+        // The command that closed it may have opened it again.
+        if (dialog.open) return
         stopPreview()
         onClose()
     })
 
-    /** Opens the palette, or one of its menus when given the menu's label. */
-    return function open(label?: string) {
+    /** Opens the palette, at one of its menus when given. */
+    return function open(menu?: PaletteMenu) {
         if (!dialog.open) dialog.showModal()
-        show(root().filter((entry): entry is PaletteMenu => isMenu(entry) && entry.label === label))
+        show(menu ? [menu] : [])
     }
 }

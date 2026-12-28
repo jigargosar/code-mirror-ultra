@@ -1,7 +1,7 @@
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="flex h-screen flex-col">
         <header class="flex items-center gap-1 bg-panel px-4 py-2 text-sm">
-            <span class="mr-auto text-base font-semibold">sample.ts</span>
+            <nav id="tabs" aria-label="Open files" class="mr-auto flex min-w-0 gap-1 overflow-x-auto"></nav>
             <button id="commands" class="rounded px-2 py-1 hover:bg-raised">Commands</button>
             <button id="shortcuts" class="rounded px-2 py-1 hover:bg-raised">Shortcuts</button>
         </header>
@@ -13,10 +13,11 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             <span id="mode" class="flex min-w-20 items-center justify-center bg-mode px-3 font-semibold text-page"></span>
             <button id="menu" class="px-3 hover:bg-raised">Menu</button>
             <div id="vim-bar" class="flex min-w-0 flex-1 items-center px-2 font-mono"></div>
-            <span id="notice" role="status" class="flex items-center px-3"></span>
+            <span id="notice" role="status" class="max-w-[50vw] truncate px-3 leading-8"></span>
+            <span id="matches" class="flex items-center px-3 text-muted"></span>
             <span id="position" class="flex items-center px-3 text-muted"></span>
             <button id="problems" hidden class="px-3 text-error hover:bg-raised"></button>
-            <button id="language" class="pr-4 pl-3 text-muted hover:bg-raised"></button>
+            <span id="language" class="flex items-center pr-4 pl-3 text-muted"></span>
         </footer>
     </div>
     <dialog id="cheat-sheet" class="m-auto max-h-[85vh] w-[min(960px,92vw)] overflow-auto rounded-lg bg-panel p-6 text-ink backdrop:bg-black/50">

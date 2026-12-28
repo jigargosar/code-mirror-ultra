@@ -1,31 +1,34 @@
 import { openLintPanel } from '@codemirror/lint'
+import { EditorView } from '@codemirror/view'
 import { showFonts } from './appearance'
 import { renderCheatSheet } from './cheat-sheet'
-import { copy, paste } from './clipboard'
-import { createMenu } from './commands'
-import { createEditor } from './editor'
+import { createMenu, type App } from './commands'
+import { editorExtensions } from './editor'
+import { createFiles, type Files } from './files'
 import { formatDocument } from './format'
-import { languageName, renderLanguage } from './language'
+import { languageOf } from './language'
 import { element } from './layout'
 import { createLeader } from './leader'
+import { mockFiles } from './mock-files'
 import { createPalette } from './palette'
 import { createPaletteEntries } from './palette-commands'
-import { sample } from './sample'
+import { createPickers } from './pickers'
+import { isReadingKey } from './read-key'
 import { saveSettings, settings } from './settings'
-import { notify, renderPosition } from './status-bar'
+import { notify, renderStatus } from './status-bar'
+import { renderTabs } from './tabs'
 import { showTheme } from './themes'
+import { createTypeScript } from './typescript'
+import { addVimKeys } from './vim-keys'
 import { connectVim, isVimIdle } from './vim-mode'
 
 // Before the editor exists, so it measures the right font.
 showTheme(settings.theme)
 showFonts()
-const view = createEditor(element('editor'), sample)
-
-const cheatSheet = element<HTMLDialogElement>('cheat-sheet')
-const openCheatSheet = () => cheatSheet.showModal()
+const view = new EditorView({ parent: element('editor') })
 
 const openPalette = createPalette({
-    root: () => createPaletteEntries(view, openCheatSheet),
+    root: () => createPaletteEntries(view, app),
     recent: () => settings.recentCommands,
     onRun(name) {
         settings.recentCommands = [name, ...settings.recentCommands.filter((other) => other !== name)].slice(0, 3)
@@ -34,40 +37,85 @@ const openPalette = createPalette({
     onClose: () => view.focus(),
 })
 
+const code = createTypeScript(view, () => files, openPalette)
+
+const files: Files = createFiles({
+    view,
+    contents: mockFiles,
+    extensions: (name) => [editorExtensions(name), code.extension(name)],
+    onChange: () => renderTabs(files, close),
+    onShow() {
+        connectVim(view)
+        renderStatus(view)
+        element('language').textContent = languageOf(files.current()).name
+    },
+})
+
+const cheatSheet = element<HTMLDialogElement>('cheat-sheet')
+const openCheatSheet = () => cheatSheet.showModal()
+
+function save() {
+    files.save()
+    notify('Saved in memory')
+}
+
+function close(name = files.current()) {
+    if (!files.close(name)) notify('This is the last open file')
+    view.focus()
+}
+
 async function format() {
-    const message = await formatDocument(view, languageName())
+    const message = await formatDocument(view, languageOf(files.current()).name)
     if (message) notify(message)
 }
 
-const menu = createMenu({
-    copy: () => copy(view),
-    format,
+const app: App = {
+    files,
+    code,
+    pickers: createPickers(files, () => view.state),
+    openPalette,
     openCheatSheet,
-    openPalette: () => openPalette(),
-    paste: () => paste(view),
-})
-const leader = createLeader(element('leader'), view, menu, () => isVimIdle(view))
+    save,
+    close: () => close(),
+    format,
+}
+
+const menu = createMenu(app)
+const leader = createLeader(element('leader'), view, menu, () => !isReadingKey() && isVimIdle(view))
+addVimKeys(app)
+
+/** Keys that work everywhere, with Vim on or off. */
+const appKeys: Record<string, () => void> = {
+    'Ctrl+P': () => openPalette(app.pickers.openFile),
+    'Ctrl+Shift+P': () => openPalette(),
+    'Ctrl+Shift+F': () => openPalette(app.pickers.searchText),
+    'Ctrl+S': save,
+    F2: code.renameSymbol,
+    F12: code.goToDefinition,
+    'Shift+F12': code.findReferences,
+}
 
 window.addEventListener(
     'keydown',
     (event) => {
-        if (!event.ctrlKey || !event.shiftKey || event.key.toLowerCase() !== 'p') return
+        if (event.altKey || event.metaKey || isReadingKey()) return
+        const letter = event.key.length === 1 ? event.key.toUpperCase() : event.key
+        const name = `${event.ctrlKey ? 'Ctrl+' : ''}${event.shiftKey ? 'Shift+' : ''}${letter}`
+        if (!Object.hasOwn(appKeys, name)) return
+        // A plain capital letter has no Ctrl, so it never matches a name above.
         event.preventDefault()
         event.stopImmediatePropagation()
-        if (!cheatSheet.open) openPalette()
+        if (!cheatSheet.open) appKeys[name]()
     },
     { capture: true },
 )
 element('menu').addEventListener('click', () => leader.open())
 element('commands').addEventListener('click', () => openPalette())
-element('language').addEventListener('click', () => openPalette('Language'))
 element('problems').addEventListener('click', () => openLintPanel(view))
 element('shortcuts').addEventListener('click', openCheatSheet)
 cheatSheet.addEventListener('close', () => view.focus())
 document.fonts.addEventListener('loadingdone', () => view.requestMeasure())
 
-connectVim(view)
-renderLanguage()
+files.start()
 renderCheatSheet(menu)
-renderPosition(view)
 view.focus()
