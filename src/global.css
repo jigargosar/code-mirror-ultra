@@ -1,29 +1,31 @@
 @import 'tailwindcss';
 
 @theme inline {
-    --color-page: #12282d;
-    --color-panel: #1a343a;
-    --color-raised: #23434a;
-    --color-ink: #d5e0dc;
-    --color-muted: #8fa9a7;
+    --color-page: var(--page);
+    --color-panel: var(--panel);
+    --color-raised: var(--raised);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
     --color-mode: var(--mode);
+    --color-error: var(--error);
+    --color-edge: var(--border);
     --font-sans: var(--ui-font);
     --font-mono: var(--code-font);
 }
 
 :root {
     color-scheme: dark;
-    --mode: #7fb7e6;
+    --mode: var(--normal);
 }
 
 /* The current mode colors the cursor, the active line number and the mode label. */
 [data-mode='insert'],
 [data-mode='replace'],
 [data-mode='edit'] {
-    --mode: #f2b84b;
+    --mode: var(--insert);
 }
 [data-mode^='visual'] {
-    --mode: #e58fb0;
+    --mode: var(--visual);
 }
 
 [data-fonts='hyperlegible'] {
@@ -36,8 +38,8 @@
 }
 
 body {
-    background: var(--color-page);
-    color: var(--color-ink);
+    background: var(--page);
+    color: var(--ink);
     font-family: var(--ui-font);
 }
 

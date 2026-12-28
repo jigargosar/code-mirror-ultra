@@ -2,17 +2,10 @@ import type { EditorView } from 'codemirror'
 
 const parsers: Record<string, string> = {
     TypeScript: 'typescript',
-    TSX: 'typescript',
     JavaScript: 'babel',
-    JSX: 'babel',
-    JSON: 'json',
     CSS: 'css',
-    SCSS: 'scss',
-    LESS: 'less',
     HTML: 'html',
-    Vue: 'vue',
     Markdown: 'markdown',
-    YAML: 'yaml',
 }
 
 /** Formats the document with Prettier. Returns a message when it could not. */
@@ -28,7 +21,6 @@ export async function formatDocument(view: EditorView, language: string): Promis
         import('prettier/plugins/markdown'),
         import('prettier/plugins/postcss'),
         import('prettier/plugins/typescript'),
-        import('prettier/plugins/yaml'),
     ])
 
     const { doc, selection } = view.state

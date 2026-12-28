@@ -17,6 +17,7 @@ const vimShortcuts: [string, string][] = [
 ]
 
 const editorShortcuts: [string, string][] = [
+    ['Ctrl+Shift+P', 'All commands, also with Vim on'],
     ['Ctrl+Z / Ctrl+Y', 'Undo / redo'],
     ['Ctrl+F', 'Find and replace'],
     ['Ctrl+Space', 'Autocomplete'],

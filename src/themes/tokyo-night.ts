@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const tokyoNight: Theme = {
+    name: 'Tokyo Night',
+    colors: {
+        page: '#1a1b26',
+        gutter: '#16161e',
+        panel: '#1f2335',
+        raised: '#292e42',
+        border: '#3b4261',
+        ink: '#c0caf5',
+        muted: '#8f98c0',
+        'line-number': '#565f89',
+        'active-line': '#20222f',
+        selection: '#33467c',
+        guide: '#292e42',
+        'guide-active': '#545c7e',
+        normal: '#7aa2f7',
+        insert: '#e0af68',
+        visual: '#bb9af7',
+        error: '#f7768e',
+        keyword: '#bb9af7',
+        string: '#9ece6a',
+        number: '#ff9e64',
+        type: '#2ac3de',
+        function: '#7aa2f7',
+        property: '#73daca',
+        operator: '#89ddff',
+        comment: '#737caa',
+    },
+}

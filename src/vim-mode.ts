@@ -13,7 +13,6 @@ export const vimMode = () => compartment.of(extension())
 /** Connects the footer to the Vim plugin, which makes a new instance each time it is turned on. */
 export function connectVim(view: EditorView) {
     const bar = element('vim-bar')
-    element('vim').textContent = `Vim: ${settings.vim ? 'on' : 'off'}`
     bar.replaceChildren()
     const cm = getCM(view)
     if (!cm) return renderMode('edit')

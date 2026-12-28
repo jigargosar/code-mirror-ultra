@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const nord: Theme = {
+    name: 'Nord',
+    colors: {
+        page: '#2e3440',
+        gutter: '#292e39',
+        panel: '#3b4252',
+        raised: '#434c5e',
+        border: '#4c566a',
+        ink: '#d8dee9',
+        muted: '#a3adbf',
+        'line-number': '#6b778d',
+        'active-line': '#343b49',
+        selection: '#4c5b73',
+        guide: '#3d4556',
+        'guide-active': '#616e88',
+        normal: '#88c0d0',
+        insert: '#ebcb8b',
+        visual: '#b48ead',
+        error: '#d9737d',
+        keyword: '#81a1c1',
+        string: '#a3be8c',
+        number: '#b48ead',
+        type: '#8fbcbb',
+        function: '#88c0d0',
+        property: '#d8dee9',
+        operator: '#81a1c1',
+        comment: '#8390a8',
+    },
+}

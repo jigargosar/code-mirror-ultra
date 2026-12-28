@@ -2,8 +2,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="flex h-screen flex-col">
         <header class="flex items-center gap-1 bg-panel px-4 py-2 text-sm">
             <span class="mr-auto text-base font-semibold">sample.ts</span>
-            <button id="fonts" class="rounded px-2 py-1 hover:bg-raised"></button>
-            <button id="vim" class="rounded px-2 py-1 hover:bg-raised"></button>
+            <button id="commands" class="rounded px-2 py-1 hover:bg-raised">Commands</button>
             <button id="shortcuts" class="rounded px-2 py-1 hover:bg-raised">Shortcuts</button>
         </header>
         <main class="relative min-h-0 flex-1">
@@ -16,7 +15,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             <div id="vim-bar" class="flex min-w-0 flex-1 items-center px-2 font-mono"></div>
             <span id="notice" role="status" class="flex items-center px-3"></span>
             <span id="position" class="flex items-center px-3 text-muted"></span>
-            <button id="problems" hidden class="px-3 text-[#ff9a8a] hover:bg-raised"></button>
+            <button id="problems" hidden class="px-3 text-error hover:bg-raised"></button>
             <button id="language" class="pr-4 pl-3 text-muted hover:bg-raised"></button>
         </footer>
     </div>
@@ -27,9 +26,12 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </div>
         <div id="cheat-columns" class="grid gap-8 md:grid-cols-3"></div>
     </dialog>
-    <dialog id="picker" class="mx-auto mt-[12vh] w-[min(420px,92vw)] rounded-lg bg-panel p-3 text-ink backdrop:bg-black/50">
-        <input id="picker-input" class="mb-2 w-full rounded bg-page px-3 py-2 placeholder:text-muted" />
-        <div id="picker-list" class="max-h-[50vh] overflow-y-auto"></div>
+    <dialog id="palette" aria-label="Commands" class="mx-auto mt-[10vh] w-[min(560px,92vw)] rounded-lg border border-edge bg-panel p-2 text-[15px] text-ink shadow-[0_16px_48px_#0008] backdrop:bg-transparent">
+        <div class="flex items-center gap-2 rounded bg-page px-3">
+            <button id="palette-back" type="button" tabindex="-1" class="rounded bg-raised px-2 py-0.5 text-sm"></button>
+            <input id="palette-input" autocomplete="off" spellcheck="false" class="min-w-0 flex-1 bg-transparent py-2 outline-none placeholder:text-muted" />
+        </div>
+        <div id="palette-list" class="mt-2 max-h-[50vh] overflow-y-auto"></div>
     </dialog>
 `
 

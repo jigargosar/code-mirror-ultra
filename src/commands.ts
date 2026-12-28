@@ -19,20 +19,17 @@ import type { LeaderMenu } from './leader'
 
 /** Commands that change the app around the editor, supplied by main.ts. */
 export interface AppActions {
-    changeFontSize: (step: number) => void
-    chooseLanguage: () => void
     copy: () => void
     format: () => void
     openCheatSheet: () => void
+    openPalette: () => void
     paste: () => void
-    toggleFonts: () => void
-    toggleRelativeNumbers: () => void
-    toggleVim: () => void
-    toggleWrap: () => void
 }
 
-// Add custom commands here. The Space menu and the cheat sheet both read this list.
+// Add frequent commands here. The Space menu and the cheat sheet both read this list.
+// Less frequent ones belong in palette-commands.ts.
 export const createMenu = (actions: AppActions): LeaderMenu => ({
+    ' ': { label: 'All commands', run: actions.openPalette },
     u: { label: 'Undo', run: undo },
     r: { label: 'Redo', run: redo },
     y: { label: 'Copy to clipboard', run: actions.copy },
@@ -81,19 +78,6 @@ export const createMenu = (actions: AppActions): LeaderMenu => ({
             n: { label: 'Next problem', run: nextDiagnostic },
             p: { label: 'Previous problem', run: previousDiagnostic },
             l: { label: 'List problems', run: openLintPanel },
-        },
-    },
-    t: {
-        label: 'Settings',
-        items: {
-            l: { label: 'Language', run: actions.chooseLanguage },
-            f: { label: 'Switch fonts', run: actions.toggleFonts },
-            '+': { label: 'Larger text', run: () => actions.changeFontSize(1) },
-            '-': { label: 'Smaller text', run: () => actions.changeFontSize(-1) },
-            '0': { label: 'Reset text size', run: () => actions.changeFontSize(0) },
-            n: { label: 'Relative line numbers', run: actions.toggleRelativeNumbers },
-            w: { label: 'Line wrap', run: actions.toggleWrap },
-            v: { label: 'Vim keys', run: actions.toggleVim },
         },
     },
     '?': { label: 'Shortcuts', run: actions.openCheatSheet },

@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const catppuccinMocha: Theme = {
+    name: 'Catppuccin Mocha',
+    colors: {
+        page: '#1e1e2e',
+        gutter: '#181825',
+        panel: '#181825',
+        raised: '#313244',
+        border: '#45475a',
+        ink: '#cdd6f4',
+        muted: '#a6adc8',
+        'line-number': '#6c7086',
+        'active-line': '#26263a',
+        selection: '#45475a',
+        guide: '#313244',
+        'guide-active': '#585b70',
+        normal: '#89b4fa',
+        insert: '#fab387',
+        visual: '#f5c2e7',
+        error: '#f38ba8',
+        keyword: '#cba6f7',
+        string: '#a6e3a1',
+        number: '#fab387',
+        type: '#f9e2af',
+        function: '#89b4fa',
+        property: '#b4befe',
+        operator: '#94e2d5',
+        comment: '#8a8fa8',
+    },
+}

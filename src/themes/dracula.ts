@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const dracula: Theme = {
+    name: 'Dracula',
+    colors: {
+        page: '#282a36',
+        gutter: '#21222c',
+        panel: '#21222c',
+        raised: '#343746',
+        border: '#44475a',
+        ink: '#f8f8f2',
+        muted: '#a0a6c4',
+        'line-number': '#6d7599',
+        'active-line': '#303341',
+        selection: '#4a4e69',
+        guide: '#3c3f51',
+        'guide-active': '#6272a4',
+        normal: '#8be9fd',
+        insert: '#ffb86c',
+        visual: '#ff79c6',
+        error: '#ff5555',
+        keyword: '#ff79c6',
+        string: '#f1fa8c',
+        number: '#bd93f9',
+        type: '#8be9fd',
+        function: '#50fa7b',
+        property: '#f8f8f2',
+        operator: '#ff79c6',
+        comment: '#7d8bbd',
+    },
+}

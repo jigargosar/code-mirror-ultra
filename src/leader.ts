@@ -13,12 +13,15 @@ export interface LeaderGroup {
 /** Each key is one key press. A value with `items` opens a submenu. */
 export type LeaderMenu = Record<string, LeaderCommand | LeaderGroup>
 
+const keyName = (key: string) => (key === ' ' ? 'Space' : key)
 const isGroup = (entry: LeaderCommand | LeaderGroup): entry is LeaderGroup => 'items' in entry
 
 /** Flattens the menu to [keys, label] rows for the cheat sheet. */
 export function leaderShortcuts(menu: LeaderMenu, prefix = 'Space'): [string, string][] {
     return Object.entries(menu).flatMap(([key, entry]): [string, string][] =>
-        isGroup(entry) ? leaderShortcuts(entry.items, `${prefix} ${key}`) : [[`${prefix} ${key}`, entry.label]],
+        isGroup(entry)
+            ? leaderShortcuts(entry.items, `${prefix} ${keyName(key)}`)
+            : [[`${prefix} ${keyName(key)}`, entry.label]],
     )
 }
 
@@ -51,7 +54,7 @@ export function createLeader(panel: HTMLElement, view: EditorView, root: LeaderM
             button.className = 'flex items-center gap-3 rounded px-2 py-1 text-left hover:bg-raised'
             const kbd = document.createElement('kbd')
             kbd.className = 'min-w-5 text-center font-semibold text-mode'
-            kbd.textContent = key
+            kbd.textContent = keyName(key)
             const label = document.createElement('span')
             label.textContent = isGroup(entry) ? `${entry.label}…` : entry.label
             button.append(kbd, label)
@@ -74,7 +77,7 @@ export function createLeader(panel: HTMLElement, view: EditorView, root: LeaderM
 
     function press(key: string) {
         const entry = current && Object.hasOwn(current, key) ? current[key] : undefined
-        if (!entry) return render(`Nothing on ${key === ' ' ? 'Space' : key}. Esc to close`)
+        if (!entry) return render(`Nothing on ${keyName(key)}. Esc to close`)
         if (isGroup(entry)) {
             path.push(key)
             current = entry.items

@@ -1,8 +1,7 @@
 import { Compartment } from '@codemirror/state'
 import { lineNumbers } from '@codemirror/view'
 import { EditorView } from 'codemirror'
-import { element } from './layout'
-import { defaultFontSize, saveSettings, settings } from './settings'
+import { saveSettings, settings } from './settings'
 
 const wrap = new Compartment()
 const numbers = new Compartment()
@@ -21,31 +20,14 @@ const numbersExtension = () =>
 
 export const appearance = () => [wrap.of(wrapExtension()), numbers.of(numbersExtension())]
 
-export function renderFonts() {
+export const fontSets = { hyperlegible: 'Hyperlegible', instrument: 'Instrument and JetBrains Mono' }
+export type FontSet = keyof typeof fontSets
+
+/** Shows fonts right away, without remembering them. */
+export function showFonts(fonts: FontSet = settings.fonts, size = settings.fontSize) {
     const root = document.documentElement
-    root.dataset.fonts = settings.fonts
-    root.style.setProperty('--code-size', `${settings.fontSize}px`)
-    element('fonts').textContent = `Fonts: ${settings.fonts === 'hyperlegible' ? 'Hyperlegible' : 'Instrument'}`
-}
-
-async function applyFonts(view: EditorView) {
-    saveSettings()
-    renderFonts()
-    view.focus()
-    view.requestMeasure()
-    await document.fonts.ready
-    view.requestMeasure()
-}
-
-export function toggleFonts(view: EditorView) {
-    settings.fonts = settings.fonts === 'hyperlegible' ? 'instrument' : 'hyperlegible'
-    return applyFonts(view)
-}
-
-/** A step of 0 goes back to the default size. */
-export function changeFontSize(view: EditorView, step: number) {
-    settings.fontSize = step === 0 ? defaultFontSize : Math.min(32, Math.max(10, settings.fontSize + step))
-    return applyFonts(view)
+    root.dataset.fonts = fonts
+    root.style.setProperty('--code-size', `${size}px`)
 }
 
 export function toggleWrap(view: EditorView) {

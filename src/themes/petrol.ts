@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const petrol: Theme = {
+    name: 'Petrol',
+    colors: {
+        page: '#12282d',
+        gutter: '#0e2126',
+        panel: '#1a343a',
+        raised: '#23434a',
+        border: '#2f525a',
+        ink: '#d5e0dc',
+        muted: '#8fa9a7',
+        'line-number': '#66827f',
+        'active-line': '#183238',
+        selection: '#35606a',
+        guide: '#2a4a51',
+        'guide-active': '#4d757c',
+        normal: '#7fb7e6',
+        insert: '#f2b84b',
+        visual: '#e58fb0',
+        error: '#ff9a8a',
+        keyword: '#c9a6e8',
+        string: '#a9d18e',
+        number: '#e8a87c',
+        type: '#7fd1c7',
+        function: '#f0dfa0',
+        property: '#a8cfe0',
+        operator: '#9fb6b4',
+        comment: '#8fa9a7',
+    },
+}

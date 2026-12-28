@@ -1,0 +1,31 @@
+import type { Theme } from './theme'
+
+export const oneDark: Theme = {
+    name: 'One Dark',
+    colors: {
+        page: '#282c34',
+        gutter: '#21252b',
+        panel: '#21252b',
+        raised: '#333842',
+        border: '#3e4451',
+        ink: '#abb2bf',
+        muted: '#8b93a1',
+        'line-number': '#5f6775',
+        'active-line': '#2c313a',
+        selection: '#3e4d66',
+        guide: '#3b4048',
+        'guide-active': '#5c6370',
+        normal: '#61afef',
+        insert: '#e5c07b',
+        visual: '#c678dd',
+        error: '#e06c75',
+        keyword: '#c678dd',
+        string: '#98c379',
+        number: '#d19a66',
+        type: '#e5c07b',
+        function: '#61afef',
+        property: '#e06c75',
+        operator: '#56b6c2',
+        comment: '#7f8796',
+    },
+}
