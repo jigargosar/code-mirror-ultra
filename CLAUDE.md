@@ -10,10 +10,14 @@ A dark, keyboard-first code editor built on CodeMirror 6, with Vim keys and a Sp
 - `docs/todo.md`: the task list.
 - `docs/reference/glossary.md`: agreed meanings of words, and short forms for long phrases.
 
-# Testing
+# How we work
 
-- Test in the real app over CDP, with text output. Take a screenshot only when the user asks.
-- Use the global `nw` command. Never install NW.js into the project.
+1. Never work without a todo. Write the task in `docs/todo.md` before starting it.
+2. Move the task to `docs/implemented-features.md` in the commit that finishes it.
+3. Keep the code modular: one job per file, and `src/main.ts` only connects them.
+4. Testing means the static TypeScript check, `pnpm typecheck`. No browser tests and no screenshots unless the user asks.
+5. Finish the editing experience before external things such as files, packaging and GitHub.
+6. Use the global `nw` command. Never install NW.js into the project.
 
 # Autoload
 
