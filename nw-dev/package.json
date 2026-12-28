@@ -1,0 +1,12 @@
+{
+    "name": "code-mirror-power-dev",
+    "main": "http://localhost:5199/",
+    "node-remote": "http://localhost:5199/*",
+    "window": {
+        "title": "code-mirror-power",
+        "width": 1100,
+        "height": 800,
+        "min_width": 480,
+        "min_height": 320
+    }
+}

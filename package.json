@@ -3,12 +3,22 @@
     "private": true,
     "version": "0.0.0",
     "type": "module",
+    "main": "dist/index.html",
+    "window": {
+        "title": "code-mirror-power",
+        "width": 1100,
+        "height": 800,
+        "min_width": 480,
+        "min_height": 320
+    },
     "scripts": {
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
         "typecheck": "tsc --noEmit",
-        "typecheck:watch": "tsc --noEmit --watch"
+        "typecheck:watch": "tsc --noEmit --watch",
+        "nw": "vite build && nw .",
+        "nw:dev": "nw nw-dev"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",

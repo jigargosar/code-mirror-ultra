@@ -5,6 +5,8 @@ import devtoolsJson from 'vite-plugin-devtools-json'
 export default defineConfig({
     // Relative asset paths, so the build also loads from local files in NW.js
     base: './',
+    // nw-dev/package.json opens this port
+    server: { port: 5199, strictPort: true },
     plugins: [
         tailwindcss(),
         // https://github.com/ChromeDevTools/vite-plugin-devtools-json

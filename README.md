@@ -1,6 +1,6 @@
 # code-mirror-power
 
-A dark, keyboard-first code editor prototype built on CodeMirror 6, with Vim keys and a Space menu. It runs in the browser for now and will be wrapped in NW.js later.
+A dark, keyboard-first code editor prototype built on CodeMirror 6, with Vim keys and a Space menu. It runs in NW.js or in the browser.
 
 ## Run
 
@@ -8,6 +8,11 @@ A dark, keyboard-first code editor prototype built on CodeMirror 6, with Vim key
 pnpm install
 pnpm dev
 ```
+
+That serves the editor at http://localhost:5199. For the desktop app, install the NW.js SDK so that `nw` is on your PATH, then use one of these:
+
+1. `pnpm nw` builds the editor and opens the build.
+2. `pnpm nw:dev` opens the running dev server with live reload. Start `pnpm dev` first.
 
 Other scripts: `pnpm build`, `pnpm preview`, `pnpm typecheck`.
 

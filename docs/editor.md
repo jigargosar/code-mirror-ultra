@@ -11,6 +11,7 @@ This is a living doc. Update it in the same commit as any change to behavior, de
 5. [layout.ts](../src/layout.ts) holds the page markup.
 6. [theme.ts](../src/theme.ts) styles CodeMirror, and [global.css](../src/global.css) holds the colors and font sets.
 7. [sample.ts](../src/sample.ts) is the demo text.
+8. [package.json](../package.json) is also the NW.js manifest for the built app. [nw-dev](../nw-dev/package.json) is the manifest that opens the dev server.
 
 ## Add a command
 
@@ -23,9 +24,10 @@ Add an entry to the menu in [commands.ts](../src/commands.ts). The key is the ke
 3. The Space menu is a tall panel on the right.
 4. Space opens the menu only in Normal and Visual mode, and only when Vim is not waiting for the rest of a command. With Vim off, use the Menu button.
 5. Fonts load from Google Fonts while this is a prototype. There are two sets: Atkinson Hyperlegible Next and Mono, or Instrument Sans with JetBrains Mono.
+6. NW.js comes from the global `nw` command, not from a project dependency.
 
 ## Planned
 
-1. Wrap in NW.js.
+1. Open and save files.
 2. Bundle the fonts, so the app works offline.
-3. Open and save files.
+3. Package a standalone app.
