@@ -22,4 +22,4 @@ Other scripts: `pnpm build`, `pnpm preview`, `pnpm typecheck`.
 2. Press `Space ?` for every shortcut.
 3. Press `Space t v` to turn Vim keys off. The Vim button in the header turns them back on.
 
-See [the editor doc](docs/editor.md) for how it works and what is planned.
+See [the editor doc](docs/editor.md) for how it works, [implemented features](docs/implemented-features.md) for what is done, and [the todo list](docs/todo.md) for what is next.

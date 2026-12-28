@@ -1,6 +1,6 @@
 # Editor
 
-This is a living doc. Update it in the same commit as any change to behavior, design or plans.
+This is a living doc. Update it in the same commit as any change to behavior or design.
 
 ## Files
 
@@ -26,8 +26,7 @@ Add an entry to the menu in [commands.ts](../src/commands.ts). The key is the ke
 5. Fonts load from Google Fonts while this is a prototype. There are two sets: Atkinson Hyperlegible Next and Mono, or Instrument Sans with JetBrains Mono.
 6. NW.js comes from the global `nw` command, not from a project dependency.
 
-## Planned
+## See also
 
-1. Open and save files.
-2. Bundle the fonts, so the app works offline.
-3. Package a standalone app.
+1. [Implemented features](implemented-features.md)
+2. [Todo](todo.md)
