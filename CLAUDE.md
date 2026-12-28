@@ -2,6 +2,11 @@
 
 A dark, keyboard-first code editor built on CodeMirror 6, with Vim keys and a Space menu. It runs in NW.js and in the browser.
 
+# How to read this file
+
+Everything here is a guideline, to be applied with judgment, unless it is marked "Rule:". A rule is never broken.
+Work out the meaning behind what the user says. Their examples show the intent; they are not the full list.
+
 # Docs
 
 - `README.md`: how to run it.
@@ -12,12 +17,14 @@ A dark, keyboard-first code editor built on CodeMirror 6, with Vim keys and a Sp
 
 # How we work
 
-1. Never work without a todo. Write the task in `docs/todo.md` before starting it.
-2. Move the task to `docs/implemented-features.md` in the commit that finishes it.
-3. Keep the code modular: one job per file, and `src/main.ts` only connects them.
-4. Testing means the static TypeScript check, `pnpm typecheck`. No browser tests and no screenshots unless the user asks.
-5. Finish the editing experience before external things such as files, packaging and GitHub.
-6. Use the global `nw` command. Never install NW.js into the project.
+- Rule: all files stay in memory until the user says it is time for real files. The app starts with mock files. Open, edit, create, rename, close and save work on them, and changes are lost when the app closes. Nothing reads from or writes to disk. This is decided, so don't raise it again.
+- Rule: never work without a todo. Write the task in `docs/todo.md` before starting it, and move it to `docs/implemented-features.md` in the commit that finishes it.
+- Rule: use the global `nw` command. Never install NW.js into the project.
+- Shape modules so that a small change stays in one place. What a module exposes should be small compared to what it hides. Splitting and merging are both only means to that.
+- Testing is the static check, `pnpm typecheck`. No browser tests and no screenshots unless the user asks.
+- After the check passes, reread the whole change and look for bugs that still compile: focus, key conflicts, undo, stale state, and work that finishes after the user has moved on.
+- Basic everyday features come first. When a feature makes the code complex, drop it and pick another.
+- Finish the editing experience before packaging and GitHub. The README waits until then too.
 
 # Autoload
 
