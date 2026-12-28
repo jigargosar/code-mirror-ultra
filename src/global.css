@@ -1,3 +1,64 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+    --color-page: #12282d;
+    --color-panel: #1a343a;
+    --color-raised: #23434a;
+    --color-ink: #d5e0dc;
+    --color-muted: #8fa9a7;
+    --color-mode: var(--mode);
+    --font-sans: var(--ui-font);
+    --font-mono: var(--code-font);
+}
+
+:root {
+    color-scheme: dark;
+    --mode: #7fb7e6;
+}
+
+/* The current mode colors the cursor, the active line number and the mode label. */
+[data-mode='insert'],
+[data-mode='replace'],
+[data-mode='edit'] {
+    --mode: #f2b84b;
+}
+[data-mode^='visual'] {
+    --mode: #e58fb0;
+}
+
+[data-fonts='hyperlegible'] {
+    --ui-font: 'Atkinson Hyperlegible Next', sans-serif;
+    --code-font: 'Atkinson Hyperlegible Mono', monospace;
+}
+[data-fonts='instrument'] {
+    --ui-font: 'Instrument Sans', sans-serif;
+    --code-font: 'JetBrains Mono', monospace;
+}
+
+body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--ui-font);
+}
+
+button {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--mode);
+    outline-offset: 1px;
+}
+
+kbd {
+    font-family: var(--code-font);
+}
+
+/* The Vim plugin writes its own mode label first; the footer already shows the mode. */
+#vim-bar > span:first-child {
+    display: none;
+}
+#vim-bar input {
+    outline: none;
+    background: transparent;
+}
