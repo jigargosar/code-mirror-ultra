@@ -37,6 +37,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         { label: 'Remove trailing spaces', run: () => deleteTrailingWhitespace(view) },
         {
             label: 'Theme',
+            hint: settings.theme,
             items: () =>
                 themes.map(({ name }) => ({
                     label: name,
@@ -55,6 +56,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         },
         {
             label: 'Fonts',
+            hint: fontSets[settings.fonts],
             items: () =>
                 (Object.keys(fontSets) as FontSet[]).map((fonts) => ({
                     label: fontSets[fonts],
@@ -73,6 +75,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         },
         {
             label: 'Text size',
+            hint: String(settings.fontSize),
             items: () =>
                 fontSizes.map((size) => ({
                     label: String(size),
@@ -108,6 +111,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         },
         {
             label: 'Reduce motion',
+            hint: { system: 'Follow system', on: 'On', off: 'Off' }[settings.reduceMotion],
             items: () =>
                 (
                     [

@@ -15,6 +15,8 @@ export interface PaletteCommand {
 
 export interface PaletteMenu {
     label: string
+    /** Current choice, shown on the right before the menu arrow. */
+    hint?: string
     items: (query: string) => PaletteEntry[]
     /** The menu answers the typed text itself, instead of having its items filtered by it. */
     search?: boolean
@@ -112,7 +114,13 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         name.textContent = label
         const hint = document.createElement('span')
         hint.className = 'shrink-0 text-sm text-muted'
-        hint.textContent = isMenu(entry) ? '›' : entry.current ? 'Current' : (entry.hint ?? (recent ? 'Recent' : ''))
+        hint.textContent = isMenu(entry)
+            ? entry.hint
+                ? `${entry.hint} ›`
+                : '›'
+            : entry.current
+              ? 'Current'
+              : (entry.hint ?? (recent ? 'Recent' : ''))
         button.append(name, hint)
         button.addEventListener('pointermove', () => index !== active && select(index, true))
         button.addEventListener('click', () => choose(index))
