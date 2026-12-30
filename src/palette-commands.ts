@@ -41,6 +41,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
                 themes.map(({ name }) => ({
                     label: name,
                     current: name === settings.theme,
+                    keepOpen: true,
                     preview() {
                         showTheme(name)
                         return () => showTheme(settings.theme)
@@ -58,6 +59,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
                 (Object.keys(fontSets) as FontSet[]).map((fonts) => ({
                     label: fontSets[fonts],
                     current: fonts === settings.fonts,
+                    keepOpen: true,
                     preview() {
                         applyFonts(fonts)
                         return () => applyFonts()
@@ -75,6 +77,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
                 fontSizes.map((size) => ({
                     label: String(size),
                     current: size === settings.fontSize,
+                    keepOpen: true,
                     preview() {
                         applyFonts(undefined, size)
                         return () => applyFonts()
@@ -124,7 +127,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         },
         {
             label: 'Play an effect',
-            items: () => effectNames.map((name) => ({ label: name, run: () => playEffect(name) })),
+            items: () => effectNames.map((name) => ({ label: name, keepOpen: true, run: () => playEffect(name) })),
         },
         { label: 'Fold all', hint: 'Space z m', run: () => foldAll(view) },
         { label: 'Unfold all', hint: 'Space z r', run: () => unfoldAll(view) },

@@ -84,7 +84,7 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 6. The three most recently used commands come first
 7. Themes, fonts and text sizes apply while moving through the list, and Esc restores the old one
 8. Shortcuts, on/off states and the current choice are shown beside commands
-9. Toggle commands keep the palette open and update their state in place
+9. Toggle commands and nested choices (theme, fonts, text size, reduce motion, play an effect) keep the palette open and update their state in place; Esc closes it
 
 ## Space menu and shortcuts
 
