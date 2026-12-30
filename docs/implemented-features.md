@@ -81,7 +81,7 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 3. Nested menus, with Backspace or the menu path to go back
 4. Typing a submenu name shows its choices directly, such as `theme`, `reduce` or `play fireworks`
 5. Search words can match different parts of the full command name
-6. The three most recently used commands come first
+6. The three most recently used commands come first; keep-open choices do not enter the recent list
 7. Themes, fonts and text sizes apply while moving through the list, and Esc restores the old one
 8. Shortcuts, on/off states and the current choice are shown beside commands, including nested menus (theme, fonts, text size, reduce motion)
 9. Toggle commands and nested choices (theme, fonts, text size, reduce motion, play an effect) keep the palette open and update their state in place; Esc closes it

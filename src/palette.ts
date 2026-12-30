@@ -84,7 +84,9 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         }
         const here = entries().map((entry) => ({ name: prefix() + entry.label, label: entry.label, entry }))
         if (path.length) return here
-        const used = recent().flatMap((name) => all.filter((row) => row.name === name))
+        const used = recent().flatMap((name) =>
+            all.filter((row) => row.name === name && (isMenu(row.entry) || !row.entry.keepOpen)),
+        )
         return [...used.map((row) => ({ ...row, recent: true })), ...here]
     }
 
@@ -153,7 +155,6 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         stopPreview()
         if (row.entry.keepOpen) {
             row.entry.run()
-            if (known) onRun(row.name)
             render(path.length > 0, true)
             input.focus()
             return
