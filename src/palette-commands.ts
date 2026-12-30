@@ -2,6 +2,7 @@ import { deleteTrailingWhitespace } from '@codemirror/commands'
 import { foldAll, unfoldAll } from '@codemirror/language'
 import type { EditorView } from '@codemirror/view'
 import { fontSets, showFonts, toggleRelativeNumbers, toggleWrap, type FontSet } from './appearance'
+import { effectNames, playEffect } from './celebrate'
 import type { App } from './commands'
 import type { PaletteEntry } from './palette'
 import { saveSettings, settings } from './settings'
@@ -23,6 +24,7 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         pickers.openFile,
         pickers.newFile,
         pickers.renameFile,
+        pickers.deleteFile,
         { label: 'Save', hint: 'Ctrl+S', run: app.save },
         { label: 'Close file', hint: 'Space x', run: app.close },
         pickers.searchText,
@@ -84,13 +86,46 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
                     },
                 })),
         },
-        { label: 'Line wrap', hint: onOff(settings.wrap), run: () => toggleWrap(view) },
+        { label: 'Line wrap', hint: onOff(settings.wrap), keepOpen: true, run: () => toggleWrap(view) },
         {
             label: 'Relative line numbers',
             hint: onOff(settings.relativeNumbers),
+            keepOpen: true,
             run: () => toggleRelativeNumbers(view),
         },
-        { label: 'Vim keys', hint: onOff(settings.vim), run: () => toggleVim(view) },
+        { label: 'Vim keys', hint: onOff(settings.vim), keepOpen: true, run: () => toggleVim(view) },
+        {
+            label: 'Celebrations',
+            hint: onOff(settings.celebrations),
+            keepOpen: true,
+            run() {
+                settings.celebrations = !settings.celebrations
+                saveSettings()
+            },
+        },
+        {
+            label: 'Reduce motion',
+            items: () =>
+                (
+                    [
+                        ['system', 'Follow system'],
+                        ['on', 'On'],
+                        ['off', 'Off'],
+                    ] as const
+                ).map(([value, label]) => ({
+                    label,
+                    current: settings.reduceMotion === value,
+                    keepOpen: true,
+                    run() {
+                        settings.reduceMotion = value
+                        saveSettings()
+                    },
+                })),
+        },
+        {
+            label: 'Play an effect',
+            items: () => effectNames.map((name) => ({ label: name, run: () => playEffect(name) })),
+        },
         { label: 'Fold all', hint: 'Space z m', run: () => foldAll(view) },
         { label: 'Unfold all', hint: 'Space z r', run: () => unfoldAll(view) },
         { label: 'Shortcuts', hint: 'Space ?', run: app.openCheatSheet },

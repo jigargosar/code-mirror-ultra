@@ -5,6 +5,7 @@ import type { Files } from './files'
 import { notify } from './status-bar'
 import { addSurround, deleteSurround, replaceSurround } from './surround'
 import type { TypeScript } from './typescript'
+import { redoStep, undoStep } from './vim-undo'
 
 interface Options {
     files: Files
@@ -25,6 +26,18 @@ export function addVimKeys({ files, code, save, close, format }: Options) {
         Vim.defineEx(name, short, (_, params) => void setTimeout(() => run(params.args?.[0])))
     }
 
+    // Replaces what "u" and Ctrl+R do in the plugin, which undo only part of an insert.
+    for (const [name, move] of Object.entries({ undo: undoStep, redo: redoStep })) {
+        Vim.defineAction(name, (cm, { repeat }) => {
+            const view: EditorView = cm.cm6
+            for (let i = 0; i < repeat && move(view); i++);
+            // Normal mode has no cursor position after the last character.
+            const { from } = view.state.selection.main
+            const line = view.state.doc.lineAt(from)
+            view.dispatch({ selection: { anchor: from === line.to ? Math.max(line.from, from - 1) : from } })
+        })
+    }
+
     Vim.map('jk', '<Esc>', 'insert')
 
     key('gd', 'goToDefinition', code.goToDefinition)
@@ -32,7 +45,9 @@ export function addVimKeys({ files, code, save, close, format }: Options) {
     key('K', 'showType', code.showType)
     key(']d', 'nextProblem', nextDiagnostic)
     key('[d', 'previousProblem', previousDiagnostic)
-    // The plugin has its own jump list, but it knows only one file.
+    // The plugin has its own jump list for one file. Its places can lie past the end of the next file, which breaks
+    // keys like "G", so it must stay empty.
+    Vim.getVimGlobalState_().jumpList.add = () => {}
     key('<C-o>', 'placeBack', files.back)
     key('<C-i>', 'placeForward', files.forward)
 

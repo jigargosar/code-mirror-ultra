@@ -7,8 +7,10 @@ import {
     type ChangeSpec,
     type Extension,
     type StateEffect,
+    type StateField,
 } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { inserts } from './vim-undo'
 
 interface File {
     state: EditorState
@@ -30,6 +32,9 @@ interface Options {
     /** The editor got a new state, so anything tied to the old one must be connected again. */
     onShow: () => void
 }
+
+/** What a file keeps, besides its text and cursor, while another file is shown. */
+const carried = [historyField, foldState, inserts] as StateField<unknown>[]
 
 /** Moving the cursor further than this counts as a jump, for back and forward. */
 const jumpLines = 10
@@ -92,9 +97,10 @@ export function createFiles({ view, contents, extensions, onChange, onShow }: Op
         current = name
         recent = [name, ...recent.filter((other) => other !== name)]
         if (!tabs.includes(name)) tabs = [...tabs, name]
-        const history = state.field(historyField, false)
-        const folds = state.field(foldState, false)
-        const extra = [history ? historyField.init(() => history) : [], folds ? foldState.init(() => folds) : []]
+        const extra = carried.flatMap((field: StateField<unknown>) => {
+            const value = state.field(field, false)
+            return value === undefined ? [] : [field.init(() => value)]
+        })
         view.setState(createState(name, state.doc, extra, state.selection))
         if (scroll) view.dispatch({ effects: scroll })
         onShow()
@@ -183,6 +189,21 @@ export function createFiles({ view, contents, extensions, onChange, onShow }: Op
             const next = recent.find((other) => other !== name && tabs.includes(other))!
             if (name === current) open(next)
             tabs = tabs.filter((other) => other !== name)
+            onChange()
+            return true
+        },
+
+        /** Deletes the shown file for good. Returns false for the last file. */
+        remove() {
+            if (files.size === 1) return false
+            const name = current
+            const isOther = (place: Place) => place.name !== name
+            show(recent[1])
+            files.delete(name)
+            recent = recent.filter((other) => other !== name)
+            tabs = tabs.filter((other) => other !== name)
+            past = past.filter(isOther)
+            future = future.filter(isOther)
             onChange()
             return true
         },

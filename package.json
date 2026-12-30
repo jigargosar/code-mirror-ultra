@@ -18,10 +18,13 @@
         "typecheck": "tsc --noEmit",
         "typecheck:watch": "tsc --noEmit --watch",
         "nw": "vite build && nw .",
-        "nw:dev": "nw nw-dev"
+        "nw:dev": "nw nw-dev",
+        "muse-agent": "node -e \"require('fs').copyFileSync('muse-agent/server-v6.txt','muse-agent/server-v6.mjs')\" && node muse-agent/server-v6.mjs",
+        "check": "git status --short --branch && git diff --stat && pnpm typecheck"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
+        "@types/canvas-confetti": "^1.9.0",
         "prettier": "^3.10.3",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.1.2",
@@ -44,6 +47,7 @@
         "@lezer/highlight": "^1.2.5",
         "@replit/codemirror-indentation-markers": "^6.5.3",
         "@replit/codemirror-vim": "^6.4.0",
+        "canvas-confetti": "^1.9.4",
         "codemirror": "^6.0.2"
     }
 }

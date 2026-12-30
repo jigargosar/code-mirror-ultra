@@ -6,11 +6,9 @@ import {
     indentSelection,
     moveLineDown,
     moveLineUp,
-    redo,
     selectAll,
     selectParentSyntax,
     toggleComment,
-    undo,
 } from '@codemirror/commands'
 import { foldAll, toggleFold, unfoldAll } from '@codemirror/language'
 import { nextDiagnostic, openLintPanel, previousDiagnostic } from '@codemirror/lint'
@@ -22,6 +20,7 @@ import type { LeaderMenu } from './leader'
 import type { PaletteMenu } from './palette'
 import type { Pickers } from './pickers'
 import type { TypeScript } from './typescript'
+import { redoStep, undoStep } from './vim-undo'
 
 export interface App {
     files: Files
@@ -56,8 +55,8 @@ export const createMenu = ({ files, code, pickers, openPalette, ...app }: App): 
             f: { label: 'Forward', run: files.forward },
         },
     },
-    u: { label: 'Undo', run: undo },
-    r: { label: 'Redo', run: redo },
+    u: { label: 'Undo', run: undoStep },
+    r: { label: 'Redo', run: redoStep },
     y: { label: 'Copy to clipboard', run: copy },
     p: { label: 'Paste from clipboard', run: paste },
     a: { label: 'Select all', run: selectAll },

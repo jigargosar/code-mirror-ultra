@@ -7,6 +7,8 @@ export interface PaletteCommand {
     /** Marks the choice that is active now. */
     current?: boolean
     run: () => void
+    /** Toggle commands stay in the palette, so the new state is visible. */
+    keepOpen?: boolean
     /** Applies the choice while it is highlighted, and returns how to undo that. */
     preview?: () => () => void
 }
@@ -84,10 +86,12 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         return [...used.map((row) => ({ ...row, recent: true })), ...here]
     }
 
-    function render(preview: boolean) {
+    function render(preview: boolean, keepActive = false) {
+        const activeName = keepActive ? rows[active]?.name : undefined
         rows = findRows()
+        const kept = activeName ? rows.findIndex((row) => row.name === activeName) : -1
         const current = rows.findIndex(({ entry }) => !isMenu(entry) && entry.current)
-        active = path.length && !input.value && current >= 0 ? current : 0
+        active = kept >= 0 ? kept : path.length && !input.value && current >= 0 ? current : 0
         back.hidden = path.length === 0
         back.textContent = path.map((menu) => menu.label).join(' / ')
         input.placeholder =
@@ -139,6 +143,13 @@ export function createPalette({ root, recent, onRun, onClose }: Options) {
         if (isMenu(row.entry)) return show([...path, row.entry])
         const known = flatten(root()).some(({ name }) => name === row.name)
         stopPreview()
+        if (row.entry.keepOpen) {
+            row.entry.run()
+            if (known) onRun(row.name)
+            render(path.length > 0, true)
+            input.focus()
+            return
+        }
         dialog.close()
         // After closing, so a command that moves focus keeps it.
         onClose()

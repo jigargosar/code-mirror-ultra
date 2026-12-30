@@ -89,6 +89,20 @@ const api = {
         }
     },
 
+    /** The call around a position, split so that the current parameter can stand out. */
+    signature(name: string, pos: number) {
+        const found = service.getSignatureHelpItems(pathOf(name), pos, {})
+        const item = found?.items[found.selectedItemIndex]
+        if (!item) return
+        return {
+            before: ts.displayPartsToString(item.prefixDisplayParts),
+            parameters: item.parameters.map((parameter) => ts.displayPartsToString(parameter.displayParts)),
+            separator: ts.displayPartsToString(item.separatorDisplayParts),
+            after: ts.displayPartsToString(item.suffixDisplayParts),
+            active: found.argumentIndex,
+        }
+    },
+
     problems(name: string) {
         const path = pathOf(name)
         return [...service.getSyntacticDiagnostics(path), ...service.getSemanticDiagnostics(path)].map((found) => ({

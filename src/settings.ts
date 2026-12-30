@@ -5,6 +5,8 @@ const defaults = {
     vim: true,
     wrap: false,
     relativeNumbers: false,
+    celebrations: true,
+    reduceMotion: 'system' as 'system' | 'on' | 'off',
     /** Names of the last commands run from the palette, newest first. */
     recentCommands: [] as string[],
 }

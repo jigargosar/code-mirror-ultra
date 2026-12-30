@@ -1,7 +1,7 @@
 import type { Completion, CompletionContext, CompletionResult } from '@codemirror/autocomplete'
 import { linter } from '@codemirror/lint'
-import { EditorState, type ChangeSpec, type Extension, type Text } from '@codemirror/state'
-import { hoverTooltip, type EditorView } from '@codemirror/view'
+import { EditorState, StateEffect, StateField, type ChangeSpec, type Extension, type Text } from '@codemirror/state'
+import { EditorView, hoverTooltip, showTooltip, type Tooltip } from '@codemirror/view'
 import type { Files } from './files'
 import type { PaletteMenu } from './palette'
 import { notify } from './status-bar'
@@ -43,6 +43,44 @@ function typeBox(type: string, docs: string) {
     }
     return box
 }
+
+type Signature = NonNullable<ReturnType<Api['signature']>>
+
+function signatureBox({ before, parameters, separator, after, active }: Signature) {
+    const box = document.createElement('div')
+    box.className = 'cm-type-info'
+    const code = document.createElement('code')
+    code.append(before)
+    parameters.forEach((parameter, index) => {
+        if (index > 0) code.append(separator)
+        const part = document.createElement(index === active ? 'strong' : 'span')
+        part.textContent = parameter
+        code.append(part)
+    })
+    code.append(after)
+    box.append(code)
+    return box
+}
+
+const setSignature = StateEffect.define<Signature | null>()
+
+/** The parameters of the call being typed, shown above the cursor. */
+const signatureField = StateField.define<Tooltip | null>({
+    create: () => null,
+    update(tooltip, transaction) {
+        for (const effect of transaction.effects) {
+            if (!effect.is(setSignature)) continue
+            const signature = effect.value
+            if (!signature) return null
+            const pos = transaction.state.selection.main.head
+            return { pos, above: true, create: () => ({ dom: signatureBox(signature) }) }
+        }
+        // Moving away without typing closes it.
+        if (transaction.selection && !transaction.docChanged) return null
+        return tooltip && { ...tooltip, pos: transaction.changes.mapPos(tooltip.pos) }
+    },
+    provide: (field) => showTooltip.from(field),
+})
 
 /** TypeScript help for the .ts and .js files. The compiler runs in a worker, so typing never waits for it. */
 export function createTypeScript(view: EditorView, files: () => Files, openMenu: (menu: PaletteMenu) => void) {
@@ -94,12 +132,21 @@ export function createTypeScript(view: EditorView, files: () => Files, openMenu:
         }
     }
 
+    async function updateSignature(name: string, { state }: EditorView) {
+        const pos = state.selection.main.head
+        const opened = state.field(signatureField) !== null
+        if (!opened && !/[(,]/.test(state.sliceDoc(pos - 1, pos))) return
+        const signature = (await call('signature', name, pos)) ?? null
+        if (view.state.doc === state.doc && view.state.selection.eq(state.selection))
+            view.dispatch({ effects: setSignature.of(signature) })
+    }
+
     function extension(name: string): Extension {
         if (!isCode(name)) return []
+        // One function for the whole file, because CodeMirror matches answers to it by identity.
+        const completion = [{ autocomplete: (context: CompletionContext) => complete(name, context) }]
         return [
-            EditorState.languageData.of(() => [
-                { autocomplete: (context: CompletionContext) => complete(name, context) },
-            ]),
+            EditorState.languageData.of(() => completion),
             linter(
                 async ({ state }) => {
                     const problems = await call('problems', name)
@@ -112,6 +159,11 @@ export function createTypeScript(view: EditorView, files: () => Files, openMenu:
                 },
                 { delay: 400 },
             ),
+            signatureField,
+            EditorView.updateListener.of((update) => {
+                if (update.transactions.some((transaction) => transaction.isUserEvent('input.type')))
+                    void updateSignature(name, update.view)
+            }),
             hoverTooltip(async (view, pos) => {
                 const { doc } = view.state
                 const info = await call('typeAt', name, pos)

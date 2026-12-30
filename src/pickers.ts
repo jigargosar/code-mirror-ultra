@@ -107,8 +107,19 @@ export function createPickers(files: Files, state: () => EditorState) {
         items: () => outline(state()).map(({ label, pos }) => ({ label, run: () => files.open(files.current(), pos) })),
     }
 
+    const deleteFile: PaletteMenu = {
+        label: 'Delete file',
+        search: true,
+        placeholder: 'Enter to delete, Esc to keep',
+        items: () =>
+            files.names().length > 1
+                ? [{ label: `Delete ${files.current()} for good`, run: () => files.remove() }]
+                : [],
+    }
+
     return {
         openFile,
+        deleteFile,
         searchText,
         outline: outlineMenu,
         newFile: namePrompt('New file', 'Create', files.create),

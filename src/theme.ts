@@ -124,6 +124,7 @@ const chrome = EditorView.theme(
             padding: '6px 10px',
             whiteSpace: 'pre-wrap',
             '& code': { fontFamily: 'var(--code-font)' },
+            '& strong': { color: 'var(--mode)' },
             '& p': { marginTop: '6px', fontFamily: 'var(--ui-font)', color: 'var(--muted)' },
         },
         '.cm-jump-label': {

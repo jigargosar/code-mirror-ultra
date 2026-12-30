@@ -13,6 +13,7 @@ This is a living doc. Update it in the same commit as any change to behavior or 
 5. [vim-mode.ts](../src/vim-mode.ts) turns Vim on and off, and [vim-keys.ts](../src/vim-keys.ts) adds our own Vim keys and `:` commands.
 6. [theme.ts](../src/theme.ts) styles CodeMirror with color variables, which come from [themes](../src/themes/index.ts). Page colors and font sets are in [global.css](../src/global.css).
 7. [package.json](../package.json) is also the NW.js manifest for the built app. [nw-dev](../nw-dev/package.json) is the manifest that opens the dev server.
+8. [celebrate.ts](../src/celebrate.ts) holds the particle effects and automatic milestone checks. Manual effects always play; automatic effects follow the Reduce motion setting.
 
 The other files in `src` each hold one small feature, named by the file.
 
@@ -36,6 +37,8 @@ Copy a file in `src/themes`, change the name and colors, and add it to the list 
 8. The project checks itself with TypeScript 7, which has no JavaScript API. The editor's code help uses TypeScript 6, installed as `typescript-6`.
 9. Surround uses the mini.surround keys, so `s` no longer deletes a character and inserts. Use `cl` for that.
 10. NW.js comes from the global `nw` command, not from a project dependency.
+11. Reduced motion never blocks a manual effect. For automatic celebrations it can follow the system, always reduce, or never reduce.
+12. Toggle commands keep the palette open, so their new state is visible and several can be changed in one visit.
 
 ## See also
 

@@ -3,15 +3,15 @@
 Write the task here before starting it. Move it to [implemented features](implemented-features.md) in the commit that finishes it.
 The order is not a priority.
 
-## Files in memory
+## Now
 
-1. Delete a file
+1. Run the whole interface in NW.js with text-only checks, and fix what breaks
+2. Celebrations: confetti and other particles for typing milestones, file size, fixed problems and long sessions. They wait for a pause in typing, and can be turned off
 
 ## Code intelligence
 
-1. Signature help while typing arguments
-2. Snippets of our own
-3. Rename the closing HTML tag with the opening one
+1. Snippets of our own
+2. Rename the closing HTML tag with the opening one
 
 ## Vim
 

@@ -8,7 +8,7 @@ import {
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
 import { bracketMatching, foldKeymap, indentOnInput, indentUnit } from '@codemirror/language'
 import { lintKeymap } from '@codemirror/lint'
-import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
+import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
 import { EditorState, type Extension } from '@codemirror/state'
 import {
     EditorView,
@@ -24,6 +24,7 @@ import {
 } from '@codemirror/view'
 import { indentationMarkers } from '@replit/codemirror-indentation-markers'
 import { appearance } from './appearance'
+import { celebrations } from './celebrate'
 import { gutter } from './gutter'
 import { jumpLabels } from './jump-labels'
 import { languageOf } from './language'
@@ -32,6 +33,7 @@ import { updateStatus } from './status-bar'
 import { syntaxErrors } from './syntax-errors'
 import { editorTheme } from './theme'
 import { vimMode } from './vim-mode'
+import { watchInserts } from './vim-undo'
 
 /** Everything the editor needs to show a file, except what files.ts and typescript.ts add. */
 export function editorExtensions(fileName: string): Extension {
@@ -41,7 +43,9 @@ export function editorExtensions(fileName: string): Extension {
         // Vim must come before every other keymap.
         vimMode(),
         gutter(),
-        history(),
+        // Steps are counted to undo a whole Vim insert, so old ones must not be dropped soon.
+        history({ minDepth: 5000 }),
+        watchInserts,
         drawSelection(),
         dropCursor(),
         rectangularSelection(),
@@ -54,6 +58,8 @@ export function editorExtensions(fileName: string): Extension {
         highlightSpecialChars(),
         highlightActiveLine(),
         highlightSelectionMatches(),
+        // Without it, searches from Vim are not kept in the state, and the match count misses them.
+        search(),
         keymap.of([
             ...closeBracketsKeymap,
             ...defaultKeymap,
@@ -77,5 +83,6 @@ export function editorExtensions(fileName: string): Extension {
         scrollPastEnd(),
         editorTheme,
         EditorView.updateListener.of(updateStatus),
+        celebrations(),
     ]
 }

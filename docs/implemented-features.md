@@ -1,48 +1,60 @@
 # Implemented features
 
-Move an item here from [the todo list](todo.md) when it works. See [the editor doc](editor.md) for how things are built.
+Every user-visible feature in the code is listed here. See [the editor doc](editor.md) for how things are built and [the todo list](todo.md) for what is not finished yet.
+
+Automatic celebration triggers are coded, but they are not verified yet, so celebrations stay on the todo list.
 
 ## Files in memory
 
-1. Mock files to start with. Open, create, rename, close and save work in memory only
-2. Tabs, with a dot on unsaved files, and one key back to the previous file
-3. Language picked from the file name
-4. Text, undo history, folds, cursor and scroll position kept for each file
+1. Mock files to start with. Open, create, rename, delete, close and save work in memory only
+2. Tabs, with a dot on unsaved files. Closing a tab keeps the file and its unsaved changes in memory
+3. The last open file cannot be closed, and the last file cannot be deleted
+4. Language picked from the file name: Markdown, HTML, CSS, JavaScript, TypeScript, or plain text
+5. Text, undo history, folds, cursor and scroll position kept for each file
+6. Open-file list in most-recent order, with unsaved files marked
+7. Save shows "Saved in memory" in the bottom bar
 
 ## Finding and moving
 
-1. Pickers for files, text in all files, and the outline of the current file
-2. Back and forward through places visited, across files
-3. Labels on visible words, to jump to any of them
-4. Match count while searching
+1. Open file, new file, rename file and delete file pickers
+2. Search all files from two characters, up to 200 results, each shown with file and line and jumping to the match
+3. Outline of functions, classes, methods, interfaces, type aliases, enums, CSS rules and Markdown headings, indented by depth
+4. Back and forward through places visited, across files
+5. Labels on visible words, to jump to any of them
+6. Match count while searching, including searches started from Vim
+7. Go to line
 
 ## Code help, for TypeScript and JavaScript
 
-1. Completion with types, and the type on hover or in the bottom bar
-2. Type errors, in TypeScript files
-3. Go to definition, a list of references, and rename in all files
+1. Completion with types, and completion details on demand
+2. Type on hover, and Show type in the bottom bar
+3. Type errors in TypeScript files, with problem marks, a problem count, a problem list, and next and previous problem
+4. Go to definition and a list of references
+5. Rename symbol across all in-memory files, as one undo step in each file
 
 ## Editing
 
 1. Syntax highlighting for Markdown, HTML, CSS, JavaScript and TypeScript, plus plain text
 2. Undo and redo history
-3. Code folding
-4. Find and replace, and go to line
+3. Code folding, toggle fold, fold all and unfold all
+4. Find and replace
 5. Autocomplete, bracket matching and bracket closing
 6. Multiple cursors
-7. Tab and Shift+Tab indenting
+7. Tab and Shift+Tab indenting, indent on input, and a four-space indent unit
 8. Format with Prettier, for every language except plain text
-9. Syntax error marks, a problem count, a problem list, and next and previous problem
+9. Syntax error marks
 10. Multiple cursor commands: add next match, select all matches, add cursor above or below
 11. Word completion from the open text
-12. Expand selection, delete, duplicate and move line, fix indent
-13. Copy to and paste from the system clipboard
-14. Indent guides, and trailing spaces marked
-15. Relative line numbers and line wrap toggles
-16. Text size control
-17. Sort lines, change case and remove trailing spaces
-18. Bold and italic keys in Markdown
-19. Color swatches, and marked TODO and FIXME words
+12. Select all and expand selection
+13. Toggle comment
+14. Delete, duplicate and move line, and fix indent
+15. Copy to and paste from the system clipboard
+16. Indent guides, active-line highlight, selection-match highlight, special-character marks and trailing spaces marked
+17. Relative line numbers and line wrap toggles
+18. Text size control
+19. Sort lines, upper case, lower case and remove trailing spaces
+20. Bold and italic keys in Markdown
+21. Color swatches, and marked TODO and FIXME words
 
 ## Vim
 
@@ -65,23 +77,38 @@ Move an item here from [the todo list](todo.md) when it works. See [the editor d
 ## Command palette
 
 1. Opens with Ctrl+Shift+P, `Space Space` or the Commands button
-2. Nested menus for theme, fonts, text size and files, with Backspace to go back
-3. Search that includes the commands inside menus
-4. Themes, fonts and text sizes apply while moving through the list, and Esc restores the old one
-5. Shortcuts and on/off states beside the commands, and recently used commands first
+2. Commands: Open file, New file, Rename file, Delete file, Save, Close file, Search all files, Outline, Rename symbol, Format, Sort lines, Upper case, Lower case, Remove trailing spaces, Theme, Fonts, Text size, Line wrap, Relative line numbers, Vim keys, Celebrations, Reduce motion, Play an effect, Fold all, Unfold all and Shortcuts
+3. Nested menus, with Backspace or the menu path to go back
+4. Typing a submenu name shows its choices directly, such as `theme`, `reduce` or `play fireworks`
+5. Search words can match different parts of the full command name
+6. The three most recently used commands come first
+7. Themes, fonts and text sizes apply while moving through the list, and Esc restores the old one
+8. Shortcuts, on/off states and the current choice are shown beside commands
+9. Toggle commands keep the palette open and update their state in place
 
-## Menu and shortcuts
+## Space menu and shortcuts
 
 1. Space menu for frequent commands, in a tall panel on the right, with submenus, usable by key or mouse
-2. Menu button, which also works with Vim off
-3. Cheat sheet, opened with `Space ?` or the Shortcuts button. Its Space menu list is generated from the commands.
+2. Space commands for files, search, outline, jump labels, code help, undo and redo, clipboard, selection, comment, format, multiple cursors, find and replace, go to line, line actions, folding, problems and shortcuts
+3. Menu button, which also works with Vim off
+4. Cheat sheet, opened with `Space ?` or the Shortcuts button. Its Space menu list is generated from the commands
+5. Global keys: Ctrl+P open file, Ctrl+Shift+P all commands, Ctrl+Shift+F search all files, Ctrl+S save, F2 rename symbol, F12 go to definition and Shift+F12 references
 
-## Look
+## Look and settings
 
 1. Dark themes: Petrol, One Dark, Dracula, Nord, Tokyo Night and Catppuccin Mocha, each covering the whole app and the Vim mode colors
 2. Two font sets: Atkinson Hyperlegible, or Instrument Sans with JetBrains Mono
-3. Bottom bar with mode, messages, problems, cursor position and language
-4. Theme, fonts, text size, Vim, line wrap and line number choices are remembered between runs
+3. Bottom bar with mode, messages, problems, search matches, cursor position and language
+4. Theme, fonts, text size, line wrap, relative line numbers, Vim keys, celebrations, reduce motion and recent commands are remembered between runs
+
+## Celebrations
+
+1. Eight effects: confetti, cannons, fireworks, stars, gas, snow, rockets and party
+2. Manual Play an effect always plays, even when reduced motion is on
+3. Automatic celebrations are coded for typing milestones, line-count milestones, all problems fixed and a 25-minute break reminder. These triggers are not verified yet
+4. Automatic celebrations wait for a 2.5-second pause in typing and show the reason in the bottom bar
+5. Celebrations can be turned on or off
+6. Reduce motion can follow the system, always reduce, or never reduce. It limits automatic celebrations only
 
 ## App
 

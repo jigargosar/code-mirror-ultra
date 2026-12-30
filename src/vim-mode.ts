@@ -4,6 +4,7 @@ import type { EditorView } from 'codemirror'
 import { element } from './layout'
 import { saveSettings, settings } from './settings'
 import { renderMode } from './status-bar'
+import { trackInsert } from './vim-undo'
 
 const compartment = new Compartment()
 const extension = () => (settings.vim ? vim() : [])
@@ -14,6 +15,7 @@ export const vimMode = () => compartment.of(extension())
 export function connectVim(view: EditorView) {
     const bar = element('vim-bar')
     bar.replaceChildren()
+    trackInsert(view, false)
     const cm = getCM(view)
     if (!cm) return renderMode('edit')
     // The plugin draws its ":" and "/" prompts and pending keys into this element.
@@ -21,6 +23,7 @@ export function connectVim(view: EditorView) {
     cm.on('vim-mode-change', (event: { mode: string; subMode?: string }) => {
         const suffix = { linewise: ' line', blockwise: ' block' }[event.subMode ?? ''] ?? ''
         renderMode(event.mode + suffix)
+        trackInsert(view, event.mode === 'insert' || event.mode === 'replace')
     })
     renderMode('normal')
 }
