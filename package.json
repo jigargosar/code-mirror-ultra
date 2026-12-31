@@ -12,6 +12,7 @@
         "min_height": 320
     },
     "scripts": {
+        "start": "git pull && pnpm install && pnpm dev",
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",

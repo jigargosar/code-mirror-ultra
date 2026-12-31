@@ -7,25 +7,22 @@ memory only for now; nothing reads from or writes to disk.
 Stack: pnpm, TypeScript, Vite, CodeMirror 6, Tailwind 4, NW.js. No UI
 framework; the interface is plain DOM modules.
 
-## Get the latest code
+## Run it
+
+One command does everything: pull the latest code, install dependencies,
+start the dev server.
 
 ```powershell
 cd C:\Users\jigar\projects\code-mirror-power
-git pull
-pnpm install
+pnpm start
 ```
 
-Run `pnpm install` after a pull whenever dependencies may have changed. It is
-safe to run every time; when nothing changed it finishes quickly.
+That serves the editor at http://localhost:5199. Leave it running; Vite
+reloads changed code by itself. Stop it with Ctrl+C.
 
-## Run it
-
-```powershell
-pnpm dev
-```
-
-That serves the editor at http://localhost:5199. Leave it running and refresh
-the browser tab after a pull; Vite reloads changed code by itself.
+If `git pull` stops with a conflict or uncommitted changes, `pnpm start`
+stops there too and does not start the server. Commit or set aside your
+local changes first, then run it again.
 
 For the desktop app, the NW.js SDK must provide a global `nw` command on
 PATH. NW.js is never installed into this project.
@@ -38,6 +35,7 @@ PATH. NW.js is never installed into this project.
 
 | Command | What it does |
 | --- | --- |
+| `pnpm start` | Pull, install, then dev server. The one command |
 | `pnpm install` | Install or update dependencies from the lockfile |
 | `pnpm dev` | Dev server at http://localhost:5199 |
 | `pnpm typecheck` | TypeScript check, no output files |
@@ -51,8 +49,8 @@ PATH. NW.js is never installed into this project.
 
 1. Muse edits in its own clone, runs `pnpm typecheck`, commits with
    explicitly named files, and pushes to `main` on GitHub.
-2. You run `git pull`, then `pnpm install` if dependencies changed, and test
-   in the browser or NW.js.
+2. You run `pnpm start`, which pulls, installs and starts the dev server,
+   and test in the browser or NW.js.
 3. Before Muse starts new work, commit and push your local changes first,
    so both sides edit the same version and the pull stays clean.
 
