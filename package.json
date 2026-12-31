@@ -1,54 +1,55 @@
 {
-    "name": "code-mirror-power",
-    "private": true,
-    "version": "0.0.0",
-    "type": "module",
-    "main": "dist/index.html",
-    "window": {
-        "title": "code-mirror-power",
-        "width": 1100,
-        "height": 800,
-        "min_width": 480,
-        "min_height": 320
-    },
-    "scripts": {
-        "start": "node scripts/start.mjs",
-        "dev": "vite",
-        "build": "vite build",
-        "preview": "vite preview",
-        "typecheck": "tsc --noEmit",
-        "typecheck:watch": "tsc --noEmit --watch",
-        "nw": "vite build && nw .",
-        "nw:dev": "nw nw-dev",
-        "muse-agent": "node -e \"require('fs').copyFileSync('muse-agent/server-v6.txt','muse-agent/server-v6.mjs')\" && node muse-agent/server-v6.mjs",
-        "check": "git status --short --branch && git diff --stat && pnpm typecheck"
-    },
-    "devDependencies": {
-        "@tailwindcss/vite": "^4.3.5",
-        "@types/canvas-confetti": "^1.9.0",
-        "prettier": "^3.10.3",
-        "tailwindcss": "^4.3.5",
-        "typescript": "^7.1.2",
-        "typescript-6": "npm:typescript@6.0.3",
-        "vite": "^8.4.6",
-        "vite-plugin-devtools-json": "^1.1.2"
-    },
-    "dependencies": {
-        "@codemirror/autocomplete": "^6.20.4",
-        "@codemirror/commands": "^6.11.2",
-        "@codemirror/lang-css": "^6.3.1",
-        "@codemirror/lang-html": "^6.4.12",
-        "@codemirror/lang-javascript": "^6.2.5",
-        "@codemirror/lang-markdown": "^6.5.3",
-        "@codemirror/language": "^6.13.1",
-        "@codemirror/lint": "^6.9.8",
-        "@codemirror/search": "^6.7.3",
-        "@codemirror/state": "^6.7.6",
-        "@codemirror/view": "^6.44.5",
-        "@lezer/highlight": "^1.2.5",
-        "@replit/codemirror-indentation-markers": "^6.5.3",
-        "@replit/codemirror-vim": "^6.4.0",
-        "canvas-confetti": "^1.9.4",
-        "codemirror": "^6.0.2"
-    }
+  "name": "code-mirror-power",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/index.html",
+  "window": {
+    "title": "code-mirror-power",
+    "width": 1100,
+    "height": 800,
+    "min_width": 480,
+    "min_height": 320
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "typecheck:watch": "tsc --noEmit --watch",
+    "nw": "vite build && nw .",
+    "nw:dev": "nw nw-dev",
+    "muse-agent": "node -e \"require('fs').copyFileSync('muse-agent/server-v6.txt','muse-agent/server-v6.mjs')\" && node muse-agent/server-v6.mjs",
+    "check": "git status --short --branch && git diff --stat && pnpm typecheck",
+    "ultimate": "node scripts/ultimate.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/canvas-confetti": "^1.9.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "typescript-6": "npm:typescript@6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-devtools-json": "^1.1.2"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@replit/codemirror-indentation-markers": "^6.5.3",
+    "@replit/codemirror-vim": "^6.4.0",
+    "canvas-confetti": "^1.9.4",
+    "codemirror": "^6.0.2"
+  }
 }
