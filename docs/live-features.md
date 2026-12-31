@@ -1,0 +1,174 @@
+# Live features
+
+What is actually in the app now, checked against the code on 31 December 2026.
+This is the present-tense list. [Implemented features](implemented-features.md) is the
+inventory, and [the todo list](todo.md) is what is not finished yet.
+
+## How to read the status
+
+- **Live** — coded and wired into the app, so a user can reach it.
+- **Checked** — also seen working, by the user in the browser or by a passing
+  typecheck and build. Code reading alone is not a runtime check.
+- **Coded, not verified** — wired in, but nobody has confirmed it firing yet.
+
+## Stack
+
+1. pnpm for packages and scripts: `pnpm dev`, `pnpm typecheck`, `pnpm build`,
+   `pnpm nw`, `pnpm nw:dev`
+2. TypeScript and Vite, with no UI framework. The interface is plain DOM modules
+   around CodeMirror 6
+3. CodeMirror 6 for editing, `@replit/codemirror-vim` for Vim keys, Tailwind 4
+   through the Vite plugin
+4. NW.js as the desktop shell, from the global `nw` command, never installed
+   into the project. The same build runs in the browser
+5. The TypeScript compiler (`typescript-6`) in a web worker for code help, so
+   typing never waits for it. Checked: install, typecheck and build pass
+
+## Files
+
+Live:
+
+1. Files exist in memory only, starting from mock files. Open, create, rename,
+   delete, close and save all work on those, and nothing touches disk
+2. Tabs with an unsaved dot. Closing a tab keeps the file and its unsaved
+   changes in memory. The last open file cannot close, the last file cannot
+   be deleted
+3. Each file keeps its text, undo history, folds, cursor and scroll position
+4. Language from the file name: Markdown, HTML, CSS, JavaScript, TypeScript,
+   or plain text
+5. Open-file list in most-recent order, unsaved files marked. Previous-file
+   command jumps back to the file before this one
+
+## Finding and moving
+
+Live:
+
+1. Open, new, rename and delete file pickers
+2. Search all files from two characters, up to 200 results with file and line,
+   jumping to the match
+3. Outline of functions, classes, methods, interfaces, type aliases, enums,
+   CSS rules and Markdown headings, indented by depth
+4. Back and forward through places visited, across files
+5. Jump labels on visible words
+6. Match count while searching, including Vim searches
+7. Go to line
+
+## Code help
+
+Live, for `.ts` and `.js` files only:
+
+1. Completion from the TypeScript language service, with kind icons and
+   type/docs shown on demand. Snippet-style completions are filtered out
+2. Signature help: the parameters of the call being typed, above the cursor,
+   current parameter standing out
+3. Type on hover, and Show type in the bottom bar (`K`)
+4. Problems: syntax and type errors with marks, a count, a list, and next and
+   previous problem
+5. Go to definition (`gd`, F12). A definition inside the TypeScript library
+   is reported, not jumped to
+6. References (`gr`, Shift+F12) as a list that jumps across files
+7. Rename symbol (F2) across all in-memory files, one undo step per file,
+   refused if the text changed while the new name was being typed
+
+Limits: no `.tsx` or `.jsx`. Imports resolve only among the in-memory files
+plus the TypeScript libraries, so there are no `node_modules` types.
+
+## Editing
+
+Live:
+
+1. Syntax highlighting for Markdown, HTML, CSS, JavaScript and TypeScript
+2. Undo and redo, with deep history so a whole Vim insert undoes as one step
+3. Folding: toggle, fold all, unfold all
+4. Find and replace
+5. Autocomplete, bracket matching and closing, indent on input, four-space
+   indent unit, Tab and Shift+Tab indenting
+6. Multiple cursors, plus add next match, select all matches, add cursor
+   above or below
+7. Format with Prettier, every language except plain text
+8. Syntax error marks outside code files, word completion from the open text
+9. Select all, expand selection, toggle comment
+10. Delete, duplicate and move line, fix indent
+11. Copy to and paste from the system clipboard
+12. Sort lines, upper case, lower case, remove trailing spaces
+13. Bold and italic keys in Markdown
+14. Indent guides, active-line and selection-match highlight, special-character
+    marks, trailing spaces marked, color swatches, TODO and FIXME marked
+15. Line wrap and relative line numbers toggles, text size control
+
+## Vim
+
+Live:
+
+1. Vim keys on by default, with an on/off toggle. Mode label, cursor and
+   active line number colored by mode
+2. `:` commands, `/` search and pending keys in the bottom bar
+3. Surround: `sa` with a motion adds, `sd` deletes, `sr` replaces
+4. `jk` leaves Insert mode
+5. `:w`, `:e`, `:q`, `:wq`, `:bd`, `:format`
+6. `gd`, `gr`, `K`, `[d`, `]d`, Ctrl+O and Ctrl+I across files
+
+Known gap, on the todo list: `saaw` reads the second `a` as "this line", so
+surround cannot take an `a` text object yet.
+
+## Command palette and Space menu
+
+Live. Checked in the browser for the keep-open behaviour:
+
+1. Palette opens with Ctrl+Shift+P, `Space Space` or the Commands button, with
+   26 root commands
+2. Typing a submenu name shows its choices directly, such as `theme`,
+   `reduce` or `play fireworks`. Search words can match different parts of
+   the full command name
+3. The three most recently used commands come first. Keep-open choices do
+   not enter the recent list
+4. Toggles and nested choices (theme, fonts, text size, reduce motion, play
+   an effect) keep the palette open and update in place. Esc closes it
+5. Themes, fonts and text sizes preview while moving through the list, and
+   Esc restores the old one
+6. Shortcuts, on/off states and the current choice show beside commands,
+   including inside nested menus
+7. Space menu for frequent commands in a right-side panel, by key or mouse,
+   with submenus for go/code, multiple cursors, search, line, fold and
+   problems. The Menu button works with Vim off too
+8. Cheat sheet (`Space ?`) generated from the same command list
+9. Global keys: Ctrl+P open file, Ctrl+Shift+P all commands, Ctrl+Shift+F
+   search all files, Ctrl+S save, F2 rename symbol, F12 definition,
+   Shift+F12 references
+
+## Look and settings
+
+Live:
+
+1. Six dark themes: Petrol, One Dark, Dracula, Nord, Tokyo Night and
+   Catppuccin Mocha, covering the whole app and the Vim mode colors
+2. Two font sets: Atkinson Hyperlegible, or Instrument Sans with JetBrains
+   Mono. Text sizes from 11 to 28
+3. Gutter with edge line, fold icons on hover and on folded lines, problem
+   marks, and a width that holds up to four digits
+4. Bottom bar with mode, messages, problems, search matches, cursor position
+   and language
+5. Theme, fonts, text size, line wrap, relative line numbers, Vim keys,
+   celebrations, reduce motion and recent commands are remembered between runs
+
+## Celebrations
+
+1. Live and checked: eight manual effects (confetti, cannons, fireworks,
+   stars, gas, snow, rockets, party) from Play an effect. Manual effects
+   always play, even when reduced motion is on
+2. Coded, not verified: automatic celebrations for typing milestones,
+   line-count milestones, all problems fixed and a 25-minute break reminder,
+   waiting for a 2.5-second pause and showing the reason in the bottom bar
+3. Live: celebrations on/off, and reduce motion as Follow system, On or Off.
+   Reduce motion limits automatic celebrations only
+
+## Not live yet
+
+From the todo list, so nobody mistakes these for present:
+
+1. Whole-interface text-only checks in NW.js
+2. Own snippets, rename closing HTML tag with the opening one
+3. Highlight yanked text, argument/function text objects, split/join
+   arguments, the `saaw` fix
+4. Real files on disk, standalone packaging, README. These wait until the
+   user says so

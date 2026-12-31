@@ -12,6 +12,7 @@ Work out the meaning behind what the user says. Their examples show the intent; 
 - `README.md`: how to run it.
 - `docs/editor.md`: files, design decisions and how to add a command or a theme. Update it in the same commit as any change to behavior or design.
 - `docs/implemented-features.md`: what works in the current code. Update it in the same commit as any feature change.
+- `docs/live-features.md`: what is live now, with checked versus coded-not-verified status and known limits.
 - `docs/todo.md`: the task list.
 - `docs/reference/glossary.md`: agreed meanings of words, and short forms for long phrases.
 

@@ -27,10 +27,11 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 ## Code help, for TypeScript and JavaScript
 
 1. Completion with types, and completion details on demand
-2. Type on hover, and Show type in the bottom bar
-3. Type errors in TypeScript files, with problem marks, a problem count, a problem list, and next and previous problem
-4. Go to definition and a list of references
-5. Rename symbol across all in-memory files, as one undo step in each file
+2. Signature help for the call being typed, with the current parameter standing out
+3. Type on hover, and Show type in the bottom bar
+4. Type errors in TypeScript files, with problem marks, a problem count, a problem list, and next and previous problem
+5. Go to definition and a list of references
+6. Rename symbol across all in-memory files, as one undo step in each file
 
 ## Editing
 
