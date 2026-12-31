@@ -4,8 +4,9 @@ import { generateLines } from "./mock.js";
 // Canvas viewport-sliced render, lines-array storage, inverse-patch undo.
 // Tree-sitter lives in ts-worker.js: reparse at 250k lines is ~150ms of WASM
 // subtree-walking regardless of input callback, so it must not block the UI.
-// Load: compiled WASM cached in IndexedDB + viewport-first parse, so only
-// the first load is slow; refresh shows colours fast, full parse follows.
+// Load: real .wasm files via compileStreaming (Chrome code cache) +
+// viewport-first parse, so only the first load is slow; refresh shows
+// colours fast, full parse follows.
 
 const errorsEl = document.createElement("div");
 errorsEl.id = "errors";
@@ -99,7 +100,7 @@ function initWorker() {
     updateStatus();
   };
   parsePending = true;
-  worker.postMessage({ type: "init", lineCount: LINE_COUNT, nocache: params.get("nocache") === "1", ...viewportRange() });
+  worker.postMessage({ type: "init", lineCount: LINE_COUNT, forceBase64: params.get("wasm") === "base64", ...viewportRange() });
 }
 function flushEdits() {
   editTimer = null;
@@ -308,10 +309,10 @@ function updateStats() {
     `rAF fps ${fps.toFixed(1)}  frame avg ${avg(frameTimes).toFixed(1)}ms p95 ${p95(frameTimes).toFixed(1)}ms\n` +
     `draw avg ${avg(drawTimes).toFixed(2)}ms p95 ${p95(drawTimes).toFixed(2)}ms\n` +
     (ls
-      ? `load cache ${ls.cache}  idb ${ms(ls.idbMs)}  decode+compile ${ms(ls.decodeCompileMs)}\n` +
+      ? `load wasm ${ls.wasmPath}  compile ${ms(ls.compileMs)}\n` +
         `wasm init ${ms(ls.runtimeInitMs)}  grammar ${ms(ls.grammarMs)}  viewport parse ${ms(ls.viewportParseMs)}\n` +
         `first colours ${ms(ls.firstColoursMs)}  full parse ${ls.fullParseMs === null ? "pending…" : ms(ls.fullParseMs)}\n` +
-        (ls.cacheError ? `cache error: ${ls.cacheError}\n` : "")
+        (ls.wasmError ? `wasm error: ${ls.wasmError}\n` : "")
       : `load …\n`) +
     `phase ${parsePhase}  reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + "ms"}${parsePending ? " (pending)" : ""}\n` +
     `captures ${capturesCount} in ${capturesMs === null ? "—" : capturesMs.toFixed(2) + "ms"}\n` +
@@ -331,8 +332,8 @@ function diagnostics() {
     mode, row: row + 1, col: col + 1,
     parsePhase, treeError,
     load: {
-      cache: ls.cache ?? null, cacheError: ls.cacheError ?? null,
-      idbMs: round(ls.idbMs), decodeCompileMs: round(ls.decodeCompileMs),
+      wasmPath: ls.wasmPath ?? null, wasmError: ls.wasmError ?? null,
+      compileMs: round(ls.compileMs),
       wasmInitMs: round(ls.runtimeInitMs), grammarMs: round(ls.grammarMs),
       viewportParseMs: round(ls.viewportParseMs),
       firstColoursMs: round(ls.firstColoursMs),
@@ -381,7 +382,7 @@ function updateStatus() {
   status.innerHTML =
     `<span>${mode.toUpperCase()}${count?" "+count:""}${pending?" "+pending:""}</span><span>Ln ${row + 1} / ${lines.length.toLocaleString()}, Col ${col + 1}</span>` +
     `<span>${fps.toFixed(0)} FPS (${drawMs.toFixed(2)} ms)</span>` +
-    `<span>first colours ${loadStats ? ms(loadStats.firstColoursMs) : "…"} (${loadStats ? loadStats.cache : "…"})</span>` +
+    `<span>first colours ${loadStats ? ms(loadStats.firstColoursMs) : "…"} (${loadStats ? loadStats.wasmPath : "…"})</span>` +
     `<span>full parse ${parseMs === null ? "pending…" : parseMs.toFixed(0) + " ms"}</span>` +
     `<span>reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + " ms"}${parsePending ? " (pending)" : ""}</span>` +
     `<span>${err}</span>`;
