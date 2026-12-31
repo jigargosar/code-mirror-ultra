@@ -19,7 +19,8 @@ pnpm start
 
 That serves the editor at http://localhost:5199 and opens it in the browser.
 The terminal shows each step as it runs: pull, install, then Vite. Leave it
-running; Vite reloads changed code by itself. Stop it with Ctrl+C.
+running; new commits on GitHub pull in automatically every 15 seconds
+and Vite reloads the page. Stop it with Ctrl+C.
 
 Guardrails in `pnpm start`:
 
@@ -29,6 +30,9 @@ Guardrails in `pnpm start`:
 3. Pull leaves a merge conflict: stops and names the conflicted files.
 4. Install or Vite fails: stops and names the step. A busy port 5199 means
    an old dev server is still running; stop it with Ctrl+C.
+5. Auto-pull never touches local work: uncommitted changes or a
+   non-fast-forward pull warn once and keep serving the local code.
+   If package.json changed in a pull, pnpm install runs again.
 
 For the desktop app, the NW.js SDK must provide a global `nw` command on
 PATH. NW.js is never installed into this project.
@@ -41,7 +45,7 @@ PATH. NW.js is never installed into this project.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm start` | Pull, install, then dev server. The one command |
+| `pnpm start` | Pull, install, dev server, auto-pull new commits |
 | `pnpm install` | Install or update dependencies from the lockfile |
 | `pnpm dev` | Dev server at http://localhost:5199 |
 | `pnpm typecheck` | TypeScript check, no output files |
@@ -55,8 +59,8 @@ PATH. NW.js is never installed into this project.
 
 1. Muse edits in its own clone, runs `pnpm typecheck`, commits with
    explicitly named files, and pushes to `main` on GitHub.
-2. You run `pnpm start`, which pulls, installs and starts the dev server,
-   and test in the browser or NW.js.
+2. You leave `pnpm start` running. New pushes pull in automatically and
+   the page reloads; test in the browser or NW.js.
 3. Before Muse starts new work, commit and push your local changes first,
    so both sides edit the same version and the pull stays clean.
 
