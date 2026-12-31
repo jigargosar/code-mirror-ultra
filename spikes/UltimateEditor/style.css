@@ -1,0 +1,12 @@
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #0d1117; overflow: hidden; }
+#wrap { position: relative; width: 100vw; height: 100vh; outline: none; }
+#canvas { display: block; }
+#status {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 24px;
+  display: flex; align-items: center; padding: 0 10px; gap: 14px;
+  background: #161b22; color: #c9d1d9; border-top: 1px solid #21262d;
+  font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden;
+}
+#status .err { color: #ff7b72; }
+#status .ok { color: #3fb950; }

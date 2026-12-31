@@ -57,6 +57,8 @@ if (!pull.ok) {
     console.log(`Done in ${pull.seconds}s`)
 }
 
+spawnSync('node scripts/cleanup.mjs', { shell: true, stdio: 'inherit' })
+
 const install = run('Installing dependencies with pnpm', 'pnpm install', 2)
 if (!install.ok) stop('FAILED at step 2: installing dependencies. Fix the error above, then run: pnpm start')
 console.log(`Done in ${install.seconds}s`)
