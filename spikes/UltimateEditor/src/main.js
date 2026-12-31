@@ -1,16 +1,21 @@
 // UltimateEditor spike: tree-sitter first, normal/insert/visual, mock data.
 import "./style.css";
-// Canvas viewport-sliced render, lines-array storage, snapshot undo.
+import { generateLines } from "./mock.js";
+// Canvas viewport-sliced render, lines-array storage, inverse-patch undo.
 // Tree-sitter lives in ts-worker.js: reparse at 250k lines is ~150ms of WASM
 // subtree-walking regardless of input callback, so it must not block the UI.
+// Load: compiled WASM cached in IndexedDB + viewport-first parse, so only
+// the first load is slow; refresh shows colours fast, full parse follows.
 
 const errorsEl = document.createElement("div");
 errorsEl.id = "errors";
 errorsEl.hidden = true;
 document.body.appendChild(errorsEl);
+const errorLog = [];
 function showError(context, err) {
   const msg = err?.message || String(err);
   const stack = err?.stack || "";
+  errorLog.push({ context, message: msg, stack, at: new Date().toISOString() });
   console.error(context, err);
   errorsEl.hidden = false;
   const item = document.createElement("div");
@@ -28,6 +33,12 @@ window.addEventListener("unhandledrejection", e => showError("unhandledrejection
 
 const statsEl = document.createElement("div");
 statsEl.id = "stats";
+const statsTextEl = document.createElement("div");
+const copyDiagBtn = document.createElement("button");
+copyDiagBtn.id = "copy-diagnostics";
+copyDiagBtn.textContent = "Copy diagnostics";
+copyDiagBtn.onclick = () => copyDiagnostics(copyDiagBtn);
+statsEl.append(statsTextEl, copyDiagBtn);
 document.body.appendChild(statsEl);
 
 const wrap = document.getElementById("wrap");
@@ -46,24 +57,13 @@ const COLORS = {
 const params = new URLSearchParams(location.search);
 const LINE_COUNT = Math.max(10, parseInt(params.get("lines") || "250000", 10) || 250000);
 
-const templates = [
-  i => `export function computeBlock_${i}(input, offset) {`,
-  i => `  const base = (input[offset & 1023] ^ ${i}) >>> 0;`,
-  i => `  let acc = base + ${i % 97};`,
-  i => `  const label = "block-${i}";`,
-  i => `  for (let k = 0; k < 16; k++) {`,
-  i => `    acc = Math.imul(acc ^ (k << 3), 0x85ebca6b) >>> 0;`,
-  i => `  }`,
-  i => `  // Synthetic benchmark node #${i}`,
-  i => `  return (acc ^ (acc >>> 13)) >>> 0;`,
-  i => `}`,
-];
-let lines = Array.from({ length: LINE_COUNT }, (_, i) => templates[i % templates.length](i));
+let lines = generateLines(LINE_COUNT);
 
 let row = 0, col = 0, scrollTop = 0, scrollLeft = 0;
 let width = 0, height = 0, charWidth = 8.4, dpr = 1;
 let worker = null, workerReady = false;
 let parseMs = null, reparseMs = null, treeError = null, parsePending = false;
+let loadStats = null, parsePhase = "loading"; // loading | viewport | full
 let capturesMs = null, capturesCount = 0, lastOp = "-", lastOpMs = 0;
 let undoStack = [], redoStack = [];
 let mode = "normal"; // normal | insert | visual | visual-line
@@ -88,8 +88,10 @@ function initWorker() {
   worker.onmessage = e => {
     const m = e.data;
     if (m.type === "error") { showError(m.context, Object.assign(new Error(m.message), { stack: m.stack })); parsePending = false; return; }
-    if (m.type === "parsed") { workerReady = true; parseMs = m.parseMs; treeError = m.treeError; }
-    if (m.type === "reparsed") { reparseMs = m.reparseMs; treeError = m.treeError; parsePending = false; }
+    if (m.type === "warning") { showError(m.context, Object.assign(new Error(m.message), { stack: m.stack })); return; }
+    if (m.type === "viewport") { workerReady = true; parsePhase = "viewport"; loadStats = m.loadStats; }
+    if (m.type === "parsed") { workerReady = true; parsePhase = "full"; parseMs = m.parseMs; loadStats = m.loadStats; treeError = m.treeError; if (!pendingEdits.length) parsePending = false; }
+    if (m.type === "reparsed") { reparseMs = m.reparseMs; parsePhase = m.phase; treeError = m.treeError; parsePending = false; }
     if (m.spans) {
       spanCache = { first: m.first, last: m.last, spans: m.spans };
       capturesMs = m.capturesMs; capturesCount = m.spans.length;
@@ -97,7 +99,7 @@ function initWorker() {
     updateStatus();
   };
   parsePending = true;
-  worker.postMessage({ type: "init", lines, ...viewportRange() });
+  worker.postMessage({ type: "init", lineCount: LINE_COUNT, nocache: params.get("nocache") === "1", ...viewportRange() });
 }
 function flushEdits() {
   editTimer = null;
@@ -298,24 +300,89 @@ function render() {
   requestAnimationFrame(render);
 }
 
+const ms = v => v === null || v === undefined ? "—" : v.toFixed(0) + "ms";
 function updateStats() {
   const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + " MB" : "n/a";
-  statsEl.textContent =
+  const ls = loadStats;
+  statsTextEl.textContent =
     `rAF fps ${fps.toFixed(1)}  frame avg ${avg(frameTimes).toFixed(1)}ms p95 ${p95(frameTimes).toFixed(1)}ms\n` +
     `draw avg ${avg(drawTimes).toFixed(2)}ms p95 ${p95(drawTimes).toFixed(2)}ms\n` +
-    `parse ${parseMs === null ? "…" : parseMs.toFixed(0) + "ms"}  reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + "ms"}${parsePending ? " (pending)" : ""}\n` +
+    (ls
+      ? `load cache ${ls.cache}  idb ${ms(ls.idbMs)}  decode+compile ${ms(ls.decodeCompileMs)}\n` +
+        `wasm init ${ms(ls.runtimeInitMs)}  grammar ${ms(ls.grammarMs)}  viewport parse ${ms(ls.viewportParseMs)}\n` +
+        `first colours ${ms(ls.firstColoursMs)}  full parse ${ls.fullParseMs === null ? "pending…" : ms(ls.fullParseMs)}\n` +
+        (ls.cacheError ? `cache error: ${ls.cacheError}\n` : "")
+      : `load …\n`) +
+    `phase ${parsePhase}  reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + "ms"}${parsePending ? " (pending)" : ""}\n` +
     `captures ${capturesCount} in ${capturesMs === null ? "—" : capturesMs.toFixed(2) + "ms"}\n` +
     `lines ${lines.length.toLocaleString()}  heap ${heap}\n` +
     `undo ${undoStack.length}  redo ${redoStack.length}\n` +
     `last op ${lastOp} ${lastOpMs.toFixed(2)}ms`;
 }
+function diagnostics() {
+  const round = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
+  const ls = loadStats || {};
+  return {
+    app: "UltimateEditor",
+    timestamp: new Date().toISOString(),
+    userAgent: navigator.userAgent,
+    url: location.href,
+    lines: lines.length,
+    mode, row: row + 1, col: col + 1,
+    parsePhase, treeError,
+    load: {
+      cache: ls.cache ?? null, cacheError: ls.cacheError ?? null,
+      idbMs: round(ls.idbMs), decodeCompileMs: round(ls.decodeCompileMs),
+      wasmInitMs: round(ls.runtimeInitMs), grammarMs: round(ls.grammarMs),
+      viewportParseMs: round(ls.viewportParseMs),
+      firstColoursMs: round(ls.firstColoursMs),
+      fullParseMs: round(ls.fullParseMs),
+    },
+    fps: round(fps),
+    frameAvgMs: round(avg(frameTimes)), frameP95Ms: round(p95(frameTimes)),
+    drawAvgMs: round(avg(drawTimes)), drawP95Ms: round(p95(drawTimes)),
+    reparseMs: round(reparseMs), parsePending,
+    capturesCount, capturesMs: round(capturesMs),
+    heapMB: performance.memory ? round(performance.memory.usedJSHeapSize / 1048576) : null,
+    undoDepth: undoStack.length, redoDepth: redoStack.length,
+    lastOp, lastOpMs: round(lastOpMs),
+    errors: errorLog,
+  };
+}
+async function copyDiagnostics(btn) {
+  const text = JSON.stringify(diagnostics(), null, 2);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (clipErr) {
+    // Fallback: textarea select + execCommand. Failure is shown, not swallowed.
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      if (!ok) throw new Error("execCommand copy returned false");
+    } catch (fallbackErr) {
+      showError("copy diagnostics", new Error(`clipboard: ${clipErr.message}; fallback: ${fallbackErr.message}`));
+      btn.textContent = "Copy failed — see error";
+      return;
+    }
+  }
+  btn.textContent = "Copied ✓";
+  setTimeout(() => { btn.textContent = "Copy diagnostics"; }, 2000);
+  wrap.focus();
+}
 function updateStatus() {
-  const err = treeError === null ? "tree: …" :
+  const err = parsePhase === "loading" ? "tree: loading…" :
+    parsePhase === "viewport" ? "tree: viewport (full parse pending)" :
     treeError ? '<span class="err">tree: ERROR</span>' : '<span class="ok">tree: ok</span>';
   status.innerHTML =
     `<span>${mode.toUpperCase()}${count?" "+count:""}${pending?" "+pending:""}</span><span>Ln ${row + 1} / ${lines.length.toLocaleString()}, Col ${col + 1}</span>` +
     `<span>${fps.toFixed(0)} FPS (${drawMs.toFixed(2)} ms)</span>` +
-    `<span>parse ${parseMs === null ? "…" : parseMs.toFixed(0) + " ms"}</span>` +
+    `<span>first colours ${loadStats ? ms(loadStats.firstColoursMs) : "…"} (${loadStats ? loadStats.cache : "…"})</span>` +
+    `<span>full parse ${parseMs === null ? "pending…" : parseMs.toFixed(0) + " ms"}</span>` +
     `<span>reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + " ms"}${parsePending ? " (pending)" : ""}</span>` +
     `<span>${err}</span>`;
 }

@@ -1,10 +1,25 @@
 // Tree-sitter worker: owns parser/tree/query + its own lines copy.
-// Main thread sends edits; reparse (~150ms at 250k) never blocks UI.
+// Load rule: first load may be slow, after that never slow again.
+// 1. Compiled WASM modules cached in IndexedDB (WebAssembly.Module is
+//    structured-cloneable in Chrome). Warm load skips base64 decode+compile
+//    and never even imports the base64 files (dynamic import on miss only).
+//    Runtime instantiates via Emscripten instantiateWasm hook from the
+//    cached module; grammar via Language.loadSync(cachedModule).
+// 2. Viewport-first parse: includedRanges around the visible rows gives
+//    colours fast; full parse runs after in this worker (UI never blocks).
+//    Edits/scrolls before full parse use ranged reparse, so dd/undo/scroll
+//    stay fast and coloured. Full tree replaces viewport tree when done;
+//    edits arriving during the synchronous full parse queue in the event
+//    loop and apply to the full tree afterwards, in order.
 import { Parser, Language, Query, Edit } from "./web-tree-sitter.js";
-import { WEB_TREE_SITTER_WASM_B64 } from "./web-tree-sitter.wasm.b64.js";
-import { JS_GRAMMAR_WASM_B64 } from "./tree-sitter-javascript.wasm.b64.js";
+import { generateLines } from "./mock.js";
 
-const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+// Bump when either WASM binary changes, or warm loads use stale modules.
+const CACHE_VERSION = "v1";
+const RUNTIME_KEY = `runtime:${CACHE_VERSION}`;
+const GRAMMAR_KEY = `grammar:${CACHE_VERSION}`;
+const RANGE_MARGIN = 80;
+
 const QUERY_SRC = `
 (comment) @comment
 (string) @string
@@ -19,7 +34,14 @@ const QUERY_SRC = `
 
 let lines = [], offsets = new Uint32Array(1);
 let parser = null, tree = null, query = null, ready = false;
+let fullParsed = false, parsedFirst = 0, parsedLast = -1;
+let lastFirst = 0, lastLast = 0;
 const queued = [];
+const loadStats = {
+  cache: "miss", cacheError: null, idbMs: null, decodeCompileMs: null,
+  runtimeInitMs: null, grammarMs: null, viewportParseMs: null,
+  firstColoursMs: null, fullParseMs: null,
+};
 
 function rebuildOffsets(from = 0) {
   if (offsets.length !== lines.length + 1) { offsets = new Uint32Array(lines.length + 1); from = 0; }
@@ -32,6 +54,11 @@ const inputCallback = (index, position) => {
   if (c < 0 || c > line.length) return undefined;
   return c === line.length ? "\n" : line.slice(c);
 };
+const rangeFor = (first, last) => ({
+  startIndex: offsets[first], endIndex: offsets[last + 1],
+  startPosition: { row: first, column: 0 },
+  endPosition: { row: last + 1, column: 0 },
+});
 function captures(first, last) {
   const t0 = performance.now();
   const spans = query.captures(tree.rootNode, {
@@ -60,41 +87,195 @@ function applyEditToWorker({ r1, c1, r2, c2, text }) {
     oldEndPosition: { row: r2, column: c2 },
     newEndPosition: { row: newEndRow, column: newEndCol },
   }));
+  const deltaRows = newLines.length - 1 - (r2 - r1);
+  if (deltaRows !== 0 && !fullParsed) {
+    if (r2 < parsedFirst) { parsedFirst += deltaRows; parsedLast += deltaRows; }
+    else if (r1 <= parsedLast) parsedLast += deltaRows;
+    parsedFirst = Math.max(0, parsedFirst);
+    parsedLast = Math.min(lines.length - 1, Math.max(parsedFirst, parsedLast));
+  }
 }
 
-async function init(initLines, first, last) {
-  lines = initLines;
+// --- IndexedDB cache of compiled modules ---------------------------------
+const idbRequest = req => new Promise((resolve, reject) => {
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error || new Error("IndexedDB request failed"));
+});
+async function idbOpen() {
+  if (typeof indexedDB === "undefined") throw new Error("IndexedDB unavailable in this browser");
+  const req = indexedDB.open("ultimate-editor-wasm", 1);
+  req.onupgradeneeded = () => req.result.createObjectStore("modules");
+  return idbRequest(req);
+}
+const withTimeout = (promise, ms, label) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms)),
+]);
+async function idbGetModules() {
+  const db = await idbOpen();
+  try {
+    const store = db.transaction("modules", "readonly").objectStore("modules");
+    const [runtimeModule, grammarModule] = await Promise.all([
+      idbRequest(store.get(RUNTIME_KEY)), idbRequest(store.get(GRAMMAR_KEY)),
+    ]);
+    return runtimeModule instanceof WebAssembly.Module &&
+      grammarModule instanceof WebAssembly.Module
+      ? { runtimeModule, grammarModule } : null;
+  } finally { db.close?.(); }
+}
+async function idbPutModules(runtimeModule, grammarModule) {
+  const db = await idbOpen();
+  try {
+    const tx = db.transaction("modules", "readwrite");
+    const store = tx.objectStore("modules");
+    store.put(runtimeModule, RUNTIME_KEY);
+    store.put(grammarModule, GRAMMAR_KEY);
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("IndexedDB write failed"));
+      tx.onabort = () => reject(tx.error || new Error("IndexedDB write aborted"));
+    });
+  } finally { db.close?.(); }
+}
+function cacheWarning(context, err) {
+  loadStats.cacheError = `${context}: ${err?.message || err}`;
+  postMessage({ type: "warning", context: `wasm cache ${context} (falling back to compile)`, message: err?.message || String(err), stack: err?.stack || "" });
+}
+const b64ToBytes = b64 => {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+};
+async function loadModules(nocache) {
+  let idbBroken = false;
+  if (!nocache) {
+    const t0 = performance.now();
+    try {
+      const cached = await withTimeout(idbGetModules(), 2000, "IndexedDB read");
+      loadStats.idbMs = performance.now() - t0;
+      if (cached) { loadStats.cache = "hit"; return cached; }
+      loadStats.cache = "miss (first load)";
+    } catch (e) {
+      loadStats.idbMs = performance.now() - t0;
+      loadStats.cache = "miss (idb error)";
+      idbBroken = true;
+      cacheWarning("read", e);
+    }
+  } else {
+    loadStats.cache = "miss (nocache)";
+  }
+  const t1 = performance.now();
+  const [{ WEB_TREE_SITTER_WASM_B64 }, { JS_GRAMMAR_WASM_B64 }] = await Promise.all([
+    import("./web-tree-sitter.wasm.b64.js"),
+    import("./tree-sitter-javascript.wasm.b64.js"),
+  ]);
+  const [runtimeModule, grammarModule] = await Promise.all([
+    WebAssembly.compile(b64ToBytes(WEB_TREE_SITTER_WASM_B64)),
+    WebAssembly.compile(b64ToBytes(JS_GRAMMAR_WASM_B64)),
+  ]);
+  loadStats.decodeCompileMs = performance.now() - t1;
+  if (!nocache && !idbBroken) {
+    try { await withTimeout(idbPutModules(runtimeModule, grammarModule), 2000, "IndexedDB write"); }
+    catch (e) { loadStats.cache += ", store failed"; cacheWarning("write", e); }
+  }
+  return { runtimeModule, grammarModule };
+}
+
+// --- Parse phases ----------------------------------------------------------
+function viewportParse(first, last) {
+  parsedFirst = Math.max(0, first - RANGE_MARGIN);
+  parsedLast = Math.min(lines.length - 1, last + RANGE_MARGIN);
+  const t0 = performance.now();
+  const old = tree;
+  tree = parser.parse(inputCallback, null, { includedRanges: [rangeFor(parsedFirst, parsedLast)] });
+  old?.delete?.();
+  return performance.now() - t0;
+}
+function fullParse() {
+  if (fullParsed || !ready) return;
+  const t0 = performance.now();
+  const old = tree;
+  tree = parser.parse(inputCallback);
+  loadStats.fullParseMs = performance.now() - t0;
+  fullParsed = true;
+  old?.delete?.();
+  const cap = captures(lastFirst, lastLast);
+  postMessage({
+    type: "parsed", parseMs: loadStats.fullParseMs, loadStats,
+    treeError: tree.rootNode.hasError, first: lastFirst, last: lastLast, ...cap,
+  });
+}
+
+async function init(msg) {
+  const initT0 = performance.now();
+  // Mock: generate own copy from count (no 250k-line structured clone).
+  // Real text can still be passed as msg.lines later.
+  lines = msg.lines ?? generateLines(msg.lineCount);
+  lastFirst = msg.first; lastLast = msg.last;
   rebuildOffsets();
-  await Parser.init({ wasmBinary: b64ToBytes(WEB_TREE_SITTER_WASM_B64) });
-  const lang = await Language.load(b64ToBytes(JS_GRAMMAR_WASM_B64));
+  const { runtimeModule, grammarModule } = await loadModules(msg.nocache);
+  let t0 = performance.now();
+  await Parser.init({
+    instantiateWasm(imports, success) {
+      WebAssembly.instantiate(runtimeModule, imports)
+        .then(instance => success(instance, runtimeModule))
+        .catch(e => postMessage({ type: "error", context: "runtime instantiate from cached module", message: e.message, stack: e.stack }));
+      return {};
+    },
+  });
+  loadStats.runtimeInitMs = performance.now() - t0;
+  t0 = performance.now();
+  const lang = Language.loadSync(grammarModule);
+  loadStats.grammarMs = performance.now() - t0;
   parser = new Parser();
   parser.setLanguage(lang);
   query = new Query(lang, QUERY_SRC);
-  const t0 = performance.now();
-  tree = parser.parse(inputCallback);
-  const parseMs = performance.now() - t0;
+  loadStats.viewportParseMs = viewportParse(msg.first, msg.last);
   ready = true;
-  const cap = captures(first, last);
-  postMessage({ type: "parsed", parseMs, treeError: tree.rootNode.hasError, first, last, ...cap });
-  for (const msg of queued.splice(0)) handle(msg);
+  const cap = captures(msg.first, msg.last);
+  loadStats.firstColoursMs = performance.now() - initT0;
+  // Ranged tree can report ERROR where the range cuts a construct; only the
+  // full tree's error state is meaningful, so treeError stays null here.
+  postMessage({
+    type: "viewport", loadStats, treeError: null,
+    first: msg.first, last: msg.last, ...cap,
+  });
+  for (const queuedMsg of queued.splice(0)) handle(queuedMsg);
+  setTimeout(() => {
+    try { fullParse(); }
+    catch (e) { postMessage({ type: "error", context: "worker full parse", message: e.message, stack: e.stack }); }
+  }, 0);
 }
 
 function handle(msg) {
   try {
-    if (msg.type === "init") { init(msg.lines, msg.first, msg.last).catch(e => postMessage({ type: "error", context: "worker init", message: e.message, stack: e.stack })); return; }
+    if (msg.type === "init") { init(msg).catch(e => postMessage({ type: "error", context: "worker init", message: e.message, stack: e.stack })); return; }
     if (!ready) { queued.push(msg); return; }
     if (msg.type === "edits") {
+      lastFirst = msg.first; lastLast = msg.last;
       for (const e of msg.edits) applyEditToWorker(e);
       const t0 = performance.now();
       const old = tree;
-      tree = parser.parse(inputCallback, old);
+      tree = fullParsed
+        ? parser.parse(inputCallback, old)
+        : parser.parse(inputCallback, old, { includedRanges: [rangeFor(parsedFirst, parsedLast)] });
       const reparseMs = performance.now() - t0;
-      old.delete?.();
+      old?.delete?.();
       const cap = captures(msg.first, msg.last);
-      postMessage({ type: "reparsed", reparseMs, treeError: tree.rootNode.hasError, first: msg.first, last: msg.last, ...cap });
+      postMessage({
+        type: "reparsed", reparseMs, phase: fullParsed ? "full" : "viewport",
+        treeError: fullParsed ? tree.rootNode.hasError : null,
+        first: msg.first, last: msg.last, ...cap,
+      });
     } else if (msg.type === "captures") {
+      lastFirst = msg.first; lastLast = msg.last;
+      let rangeParseMs = null;
+      if (!fullParsed && (msg.first < parsedFirst || msg.last > parsedLast)) {
+        rangeParseMs = viewportParse(msg.first, msg.last);
+      }
       const cap = captures(msg.first, msg.last);
-      postMessage({ type: "captures", first: msg.first, last: msg.last, ...cap });
+      postMessage({ type: "captures", rangeParseMs, first: msg.first, last: msg.last, ...cap });
     }
   } catch (e) {
     postMessage({ type: "error", context: "worker " + msg.type, message: e.message, stack: e.stack });
