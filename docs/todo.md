@@ -1,12 +1,13 @@
 # Todo
 
-Write the task here before starting it. Move it to [implemented features](implemented-features.md) in the commit that finishes it.
+Write the task here before starting it. It leaves this list only when the user approves the feature; then update [current state](current-state.md) in the same commit.
 The order is not a priority.
 
 ## Now
 
-1. Run the whole interface in NW.js with text-only checks, and fix what breaks
-2. Celebrations: confetti and other particles for typing milestones, file size, fixed problems and long sessions. They wait for a pause in typing, and can be turned off
+1. Three records: merge live-features and implemented-features into current-state.md, add dev-log.md, delete the pair, mention all three in CLAUDE.md docs section, no import. Coded, awaiting user approval
+2. Run the whole interface in NW.js with text-only checks, and fix what breaks
+3. Celebrations: confetti and other particles for typing milestones, file size, fixed problems and long sessions. They wait for a pause in typing, and can be turned off
 
 ## Code intelligence
 

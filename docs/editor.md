@@ -43,5 +43,5 @@ Copy a file in `src/themes`, change the name and colors, and add it to the list 
 
 ## See also
 
-1. [Implemented features](implemented-features.md)
+1. [Current state](current-state.md)
 2. [Todo](todo.md)

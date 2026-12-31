@@ -76,10 +76,9 @@ PATH. NW.js is never installed into this project.
 
 ## Docs
 
-- [Live features](docs/live-features.md): what is live now, what is checked,
-  and what is coded but not verified yet.
-- [Implemented features](docs/implemented-features.md): the full inventory
-  of user-visible features.
+- [Current state](docs/current-state.md): what exists now, checked versus
+  coded-not-verified, and the full feature inventory.
+- [Dev log](docs/dev-log.md): past decisions and direction changes.
 - [Editor doc](docs/editor.md): how it is built, design decisions, and how
   to add a command or a theme.
 - [Todo list](docs/todo.md): what is not finished yet.
