@@ -49,7 +49,8 @@ const templates = [
 let lines = Array.from({ length: LINE_COUNT }, (_, i) => templates[i % templates.length](i));
 let offsets = new Uint32Array(LINE_COUNT + 1);
 function rebuildOffsets(from = 0) {
-  if (offsets.length !== lines.length + 1) offsets = new Uint32Array(lines.length + 1);
+  // Resizing zeroes the array: prefix offsets would be lost, so rebuild all.
+  if (offsets.length !== lines.length + 1) { offsets = new Uint32Array(lines.length + 1); from = 0; }
   for (let i = from; i < lines.length; i++) offsets[i + 1] = offsets[i] + lines[i].length + 1;
 }
 rebuildOffsets();
@@ -69,7 +70,7 @@ let captureCache = { key: "", spans: [] };
 const inputCallback = (index, position) => {
   const r = position.row;
   if (r >= lines.length) return undefined;
-  const c = index - offsets[r];
+  const c = position.column; // position-based: immune to stale byte offsets
   const line = lines[r];
   if (c < 0 || c > line.length) return undefined;
   return c === line.length ? "\n" : line.slice(c);
