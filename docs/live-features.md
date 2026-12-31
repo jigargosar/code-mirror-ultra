@@ -170,5 +170,5 @@ From the todo list, so nobody mistakes these for present:
 2. Own snippets, rename closing HTML tag with the opening one
 3. Highlight yanked text, argument/function text objects, split/join
    arguments, the `saaw` fix
-4. Real files on disk, standalone packaging, README. These wait until the
+4. Real files on disk and standalone packaging. These wait until the
    user says so

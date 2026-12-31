@@ -30,4 +30,3 @@ The order is not a priority.
 
 1. Open and save real files, and warn before closing with unsaved changes
 2. Package a standalone app, with an icon
-3. README
