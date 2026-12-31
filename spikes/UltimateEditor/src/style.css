@@ -10,3 +10,16 @@ html, body { height: 100%; background: #0d1117; overflow: hidden; }
 }
 #status .err { color: #ff7b72; }
 #status .ok { color: #3fb950; }
+#errors {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 50;
+  background: #5a0f0f; color: #ffd7d5; border-bottom: 2px solid #ff7b72;
+  font: 12px ui-monospace, Consolas, monospace; max-height: 45vh; overflow: auto;
+}
+.error-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-bottom: 1px solid #8b2c2c; }
+.error-item pre { flex: 1; white-space: pre-wrap; word-break: break-word; }
+.error-item button { background: #ff7b72; color: #1a0000; border: 0; padding: 2px 10px; cursor: pointer; font: inherit; }
+#stats {
+  position: absolute; top: 8px; right: 8px; z-index: 40; pointer-events: none;
+  background: rgba(13,17,23,0.88); color: #7ee787; border: 1px solid #21262d;
+  padding: 8px 10px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre;
+}

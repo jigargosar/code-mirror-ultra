@@ -1,11 +1,34 @@
 // UltimateEditor spike: tree-sitter first, normal/insert/visual, mock data.
 import "./style.css";
 // Canvas viewport-sliced render, lines-array storage, snapshot undo.
-import { Parser, Language, Query, Edit } from "./web-tree-sitter.js";
-import { WEB_TREE_SITTER_WASM_B64 } from "./web-tree-sitter.wasm.b64.js";
-import { JS_GRAMMAR_WASM_B64 } from "./tree-sitter-javascript.wasm.b64.js";
+// Tree-sitter lives in ts-worker.js: reparse at 250k lines is ~150ms of WASM
+// subtree-walking regardless of input callback, so it must not block the UI.
 
-const b64ToBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const errorsEl = document.createElement("div");
+errorsEl.id = "errors";
+errorsEl.hidden = true;
+document.body.appendChild(errorsEl);
+function showError(context, err) {
+  const msg = err?.message || String(err);
+  const stack = err?.stack || "";
+  console.error(context, err);
+  errorsEl.hidden = false;
+  const item = document.createElement("div");
+  item.className = "error-item";
+  const text = document.createElement("pre");
+  text.textContent = `ERROR [${context}] ${msg}\n${stack}`;
+  const btn = document.createElement("button");
+  btn.textContent = "dismiss";
+  btn.onclick = () => { item.remove(); if (!errorsEl.children.length) errorsEl.hidden = true; };
+  item.append(text, btn);
+  errorsEl.appendChild(item);
+}
+window.addEventListener("error", e => showError("window.onerror", e.error || e.message));
+window.addEventListener("unhandledrejection", e => showError("unhandledrejection", e.reason));
+
+const statsEl = document.createElement("div");
+statsEl.id = "stats";
+document.body.appendChild(statsEl);
 
 const wrap = document.getElementById("wrap");
 const canvas = document.getElementById("canvas");
@@ -19,17 +42,6 @@ const COLORS = {
   string: "#a5d6ff", comment: "#8b949e", number: "#7ee787",
   function: "#d2a8ff", plain: "#e6edf3",
 };
-const QUERY_SRC = `
-(comment) @comment
-(string) @string
-(template_string) @string
-(number) @number
-(property_identifier) @property
-(function_declaration name: (identifier) @function)
-(call_expression function: (identifier) @function)
-(identifier) @variable
-["const" "let" "var" "function" "return" "for" "if" "else" "export" "import" "from" "new" "class" "async" "await" "of" "in" "typeof" "while" "switch" "case" "break" "default" "try" "catch" "throw"] @keyword
-`;
 
 const params = new URLSearchParams(location.search);
 const LINE_COUNT = Math.max(10, parseInt(params.get("lines") || "250000", 10) || 250000);
@@ -57,105 +69,121 @@ rebuildOffsets();
 
 let row = 0, col = 0, scrollTop = 0, scrollLeft = 0;
 let width = 0, height = 0, charWidth = 8.4, dpr = 1;
-let parser = null, tree = null, query = null;
+let worker = null, workerReady = false;
 let parseMs = null, reparseMs = null, treeError = null, parsePending = false;
+let capturesMs = null, capturesCount = 0, lastOp = "-", lastOpMs = 0;
 let undoStack = [], redoStack = [];
 let mode = "normal"; // normal | insert | visual | visual-line
 let count = "", pending = ""; // pending: g d y
 let yank = { text: "", linewise: false };
 let anchor = null; // {row,col} visual anchor
 let goalCol = 0;
-let captureCache = { key: "", spans: [] };
+let spanCache = { first: -1, last: -1, spans: [] };
+let pendingEdits = [], editTimer = null, capturesTimer = null;
 
-const inputCallback = (index, position) => {
-  const r = position.row;
-  if (r >= lines.length) return undefined;
-  const c = position.column; // position-based: immune to stale byte offsets
-  const line = lines[r];
-  if (c < 0 || c > line.length) return undefined;
-  return c === line.length ? "\n" : line.slice(c);
-};
-
-async function initTreeSitter() {
-  try {
-    await Parser.init({ wasmBinary: b64ToBytes(WEB_TREE_SITTER_WASM_B64) });
-    const lang = await Language.load(b64ToBytes(JS_GRAMMAR_WASM_B64));
-    parser = new Parser();
-    parser.setLanguage(lang);
-    query = new Query(lang, QUERY_SRC);
-    const t0 = performance.now();
-    tree = parser.parse(inputCallback);
-    parseMs = performance.now() - t0;
-    treeError = tree.rootNode.hasError;
-  } catch (e) {
-    status.textContent = "tree-sitter failed to load: " + e.message + " — serve over http, not file://";
-    console.error(e);
-  }
+function viewportRange() {
+  const first = Math.max(0, Math.floor(scrollTop / LINE_HEIGHT));
+  const last = Math.min(lines.length - 1, first + Math.ceil(height / LINE_HEIGHT) + 1);
+  return { first, last };
 }
-
-let reparseTimer = null, needFullParse = false;
-function scheduleReparse(full = false) {
-  if (!parser) return;
-  needFullParse = needFullParse || full;
+function initWorker() {
+  try {
+    worker = new Worker(new URL("./ts-worker.js", import.meta.url), { type: "module" });
+  } catch (e) { showError("worker construct", e); return; }
+  worker.onerror = e => showError("worker.onerror", e.message || e);
+  worker.onmessageerror = e => showError("worker messageerror", e);
+  worker.onmessage = e => {
+    const m = e.data;
+    if (m.type === "error") { showError(m.context, Object.assign(new Error(m.message), { stack: m.stack })); parsePending = false; return; }
+    if (m.type === "parsed") { workerReady = true; parseMs = m.parseMs; treeError = m.treeError; }
+    if (m.type === "reparsed") { reparseMs = m.reparseMs; treeError = m.treeError; parsePending = false; }
+    if (m.spans) {
+      spanCache = { first: m.first, last: m.last, spans: m.spans };
+      capturesMs = m.capturesMs; capturesCount = m.spans.length;
+    }
+    updateStatus();
+  };
   parsePending = true;
-  clearTimeout(reparseTimer);
-  reparseTimer = setTimeout(() => {
-    const t0 = performance.now();
-    const old = needFullParse ? null : tree;
-    tree = parser.parse(inputCallback, old);
-    reparseMs = performance.now() - t0;
-    treeError = tree.rootNode.hasError;
-    needFullParse = false;
-    parsePending = false;
-    captureCache.key = "";
-  }, 120);
+  worker.postMessage({ type: "init", lines, ...viewportRange() });
+}
+function flushEdits() {
+  editTimer = null;
+  if (!worker || !pendingEdits.length) return;
+  const edits = pendingEdits; pendingEdits = [];
+  worker.postMessage({ type: "edits", edits, ...viewportRange() });
+}
+function queueEdit(edit) {
+  pendingEdits.push(edit);
+  parsePending = true;
+  // Shift cached spans so colours stay put while worker reparses.
+  const deltaRows = edit.text.split("\n").length - 1 - (edit.r2 - edit.r1);
+  if (deltaRows !== 0) {
+    spanCache.spans = spanCache.spans.filter(sp => sp.er < edit.r1 || sp.sr > edit.r2);
+    for (const sp of spanCache.spans) if (sp.sr > edit.r2) { sp.sr += deltaRows; sp.er += deltaRows; }
+  }
+  clearTimeout(editTimer);
+  editTimer = setTimeout(flushEdits, 25);
+}
+function requestCaptures() {
+  if (!worker || !workerReady || pendingEdits.length) return;
+  const { first, last } = viewportRange();
+  if (first === spanCache.first && last === spanCache.last) return;
+  clearTimeout(capturesTimer);
+  capturesTimer = setTimeout(() => worker.postMessage({ type: "captures", ...viewportRange() }), 30);
 }
 
 // One edit primitive: replace range (r1,c1)-(r2,c2) with text (may contain \n).
-function applyEdit(r1, c1, r2, c2, text, recordUndo = true) {
-  if (recordUndo) {
-    undoStack.push({ lines: lines.slice(), row, col });
-    if (undoStack.length > 200) undoStack.shift();
-    redoStack = [];
-  }
-  const startIndex = offsets[r1] + c1;
-  const oldEndIndex = offsets[r2] + c2;
+function applyEdit(r1, c1, r2, c2, text, recordUndo = true, groupKey = null) {
+  const removedText = r1 === r2 ? lines[r1].slice(c1, c2)
+    : [lines[r1].slice(c1), ...lines.slice(r1 + 1, r2), lines[r2].slice(0, c2)].join("\n");
   const before = lines[r1].slice(0, c1);
   const after = lines[r2].slice(c2);
   const inserted = (before + text + after).split("\n");
-  lines.splice(r1, r2 - r1 + 1, ...inserted);
   const newLines = text.split("\n");
   const newEndRow = r1 + newLines.length - 1;
   const newEndCol = newLines.length === 1 ? c1 + text.length : newLines[newLines.length - 1].length;
-  rebuildOffsets(r1);
-  if (tree && !needFullParse) {
-    tree.edit(new Edit({
-      startIndex, oldEndIndex, newEndIndex: startIndex + text.length,
-      startPosition: { row: r1, column: c1 },
-      oldEndPosition: { row: r2, column: c2 },
-      newEndPosition: { row: newEndRow, column: newEndCol },
-    }));
+  if (recordUndo) {
+    const top = undoStack[undoStack.length - 1];
+    if (groupKey && top && top.groupKey === groupKey &&
+        top.redo.r2 === r1 && top.redo.c2 === c1 && r1 === r2) {
+      // Merge contiguous typing into one undo unit.
+      top.redo.text += text; top.redo.c2 = newEndCol;
+      top.undo.c2 = newEndCol;
+      top.afterRow = newEndRow; top.afterCol = newEndCol;
+    } else {
+      undoStack.push({
+        groupKey,
+        undo: { r1, c1, r2: newEndRow, c2: newEndCol, text: removedText },
+        redo: { r1, c1, r2, c2, text },
+        beforeRow: row, beforeCol: col, afterRow: newEndRow, afterCol: newEndCol,
+      });
+      if (undoStack.length > 500) undoStack.shift();
+    }
+    redoStack = [];
   }
+  lines.splice(r1, r2 - r1 + 1, ...inserted);
+  rebuildOffsets(r1);
+  queueEdit({ r1, c1, r2, c2, text });
   row = newEndRow; col = newEndCol;
   clampCursor(); ensureVisible();
-  scheduleReparse(!tree);
 }
-
 function undo() {
-  if (!undoStack.length) return;
-  redoStack.push({ lines: lines.slice(), row, col });
-  const s = undoStack.pop();
-  lines = s.lines; row = s.row; col = s.col;
-  rebuildOffsets(); clampCursor(); ensureVisible();
-  scheduleReparse(true);
+  const entry = undoStack.pop();
+  if (!entry) return;
+  const e = entry.undo;
+  applyEdit(e.r1, e.c1, e.r2, e.c2, e.text, false);
+  row = entry.beforeRow; col = entry.beforeCol;
+  redoStack.push(entry);
+  clampCursor(); ensureVisible(); updateStatus();
 }
 function redo() {
-  if (!redoStack.length) return;
-  undoStack.push({ lines: lines.slice(), row, col });
-  const s = redoStack.pop();
-  lines = s.lines; row = s.row; col = s.col;
-  rebuildOffsets(); clampCursor(); ensureVisible();
-  scheduleReparse(true);
+  const entry = redoStack.pop();
+  if (!entry) return;
+  const e = entry.redo;
+  applyEdit(e.r1, e.c1, e.r2, e.c2, e.text, false);
+  row = entry.afterRow; col = entry.afterCol;
+  undoStack.push(entry);
+  clampCursor(); ensureVisible(); updateStatus();
 }
 
 function clampCursor() {
@@ -193,26 +221,21 @@ function resize() {
 }
 
 function viewportSpans(first, last) {
-  if (!tree || !query) return [];
-  const key = `${first}:${last}:${parsePending}:${reparseMs}`;
-  if (captureCache.key === key) return captureCache.spans;
-  let spans = [];
-  try {
-    spans = query.captures(tree.rootNode, {
-      startPosition: { row: first, column: 0 },
-      endPosition: { row: last + 1, column: 0 },
-    }).map(c => ({
-      name: c.name,
-      sr: c.node.startPosition.row, sc: c.node.startPosition.column,
-      er: c.node.endPosition.row, ec: c.node.endPosition.column,
-    }));
-  } catch (e) { console.error(e); }
-  captureCache = { key, spans };
-  return spans;
+  if (first !== spanCache.first || last !== spanCache.last) requestCaptures();
+  return spanCache.spans;
 }
 
-let frames = 0, fpsTime = performance.now(), fps = 0, drawMs = 0;
+let fps = 0, drawMs = 0, lastFrameT = performance.now(), lastStatsT = 0;
+const frameTimes = [], drawTimes = [];
+const p95 = a => a.length ? [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * 0.95))] : 0;
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
 function render() {
+  const frameT = performance.now();
+  const dt = frameT - lastFrameT; lastFrameT = frameT;
+  if (dt > 0 && dt < 1000) {
+    fps = fps ? fps * 0.9 + (1000 / dt) * 0.1 : 1000 / dt;
+    frameTimes.push(dt); if (frameTimes.length > 120) frameTimes.shift();
+  }
   const t0 = performance.now();
   ctx.fillStyle = "#0d1117"; ctx.fillRect(0, 0, width, height);
   const first = Math.floor(scrollTop / LINE_HEIGHT);
@@ -277,18 +300,29 @@ function render() {
   }
   ctx.textAlign = "left";
   drawMs = performance.now() - t0;
-  frames++;
+  drawTimes.push(drawMs); if (drawTimes.length > 120) drawTimes.shift();
   const now = performance.now();
-  if (now - fpsTime >= 500) { fps = Math.round(frames * 1000 / (now - fpsTime)); frames = 0; fpsTime = now; updateStatus(); }
+  if (now - lastStatsT >= 250) { lastStatsT = now; updateStatus(); updateStats(); }
   requestAnimationFrame(render);
 }
 
+function updateStats() {
+  const heap = performance.memory ? (performance.memory.usedJSHeapSize / 1048576).toFixed(0) + " MB" : "n/a";
+  statsEl.textContent =
+    `rAF fps ${fps.toFixed(1)}  frame avg ${avg(frameTimes).toFixed(1)}ms p95 ${p95(frameTimes).toFixed(1)}ms\n` +
+    `draw avg ${avg(drawTimes).toFixed(2)}ms p95 ${p95(drawTimes).toFixed(2)}ms\n` +
+    `parse ${parseMs === null ? "…" : parseMs.toFixed(0) + "ms"}  reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + "ms"}${parsePending ? " (pending)" : ""}\n` +
+    `captures ${capturesCount} in ${capturesMs === null ? "—" : capturesMs.toFixed(2) + "ms"}\n` +
+    `lines ${lines.length.toLocaleString()}  heap ${heap}\n` +
+    `undo ${undoStack.length}  redo ${redoStack.length}\n` +
+    `last op ${lastOp} ${lastOpMs.toFixed(2)}ms`;
+}
 function updateStatus() {
   const err = treeError === null ? "tree: …" :
     treeError ? '<span class="err">tree: ERROR</span>' : '<span class="ok">tree: ok</span>';
   status.innerHTML =
     `<span>${mode.toUpperCase()}${count?" "+count:""}${pending?" "+pending:""}</span><span>Ln ${row + 1} / ${lines.length.toLocaleString()}, Col ${col + 1}</span>` +
-    `<span>${fps} FPS (${drawMs.toFixed(2)} ms)</span>` +
+    `<span>${fps.toFixed(0)} FPS (${drawMs.toFixed(2)} ms)</span>` +
     `<span>parse ${parseMs === null ? "…" : parseMs.toFixed(0) + " ms"}</span>` +
     `<span>reparse ${reparseMs === null ? "—" : reparseMs.toFixed(1) + " ms"}${parsePending ? " (pending)" : ""}</span>` +
     `<span>${err}</span>`;
@@ -306,7 +340,7 @@ canvas.addEventListener("mousedown", e => {
   clampCursor(); wrap.focus();
 });
 
-function setMode(m) { mode = m; count = ""; pending = ""; if (m !== "visual" && m !== "visual-line") anchor = null; clampCursor(); updateStatus(); }
+function setMode(m) { const t=undoStack[undoStack.length-1]; if(t) t.groupKey=null; mode = m; count = ""; pending = ""; if (m !== "visual" && m !== "visual-line") anchor = null; clampCursor(); updateStatus(); }
 function takeCount(def = 1) { const n = count ? parseInt(count, 10) : def; count = ""; return n; }
 function wordMove(dir, n) {
   for (let k = 0; k < n; k++) {
@@ -358,6 +392,11 @@ function visualOp(op) {
 }
 
 window.addEventListener("keydown", e => {
+  const opT0 = performance.now();
+  try { handleKey(e); } catch (err) { showError("keydown " + e.key, err); }
+  lastOp = e.key; lastOpMs = performance.now() - opT0;
+});
+function handleKey(e) {
   const page = Math.max(1, Math.floor(height / LINE_HEIGHT) - 2);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); clampCursor(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); clampCursor(); return; }
@@ -388,7 +427,7 @@ window.addEventListener("keydown", e => {
         else if (row < lines.length - 1) applyEdit(row, col, row + 1, 0, "");
         return;
       default:
-        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); applyEdit(row, col, row, col, e.key); return; }
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); applyEdit(row, col, row, col, e.key, true, "insert-typing"); return; }
         return;
     }
     clampCursor(); ensureVisible(); return;
@@ -445,11 +484,11 @@ window.addEventListener("keydown", e => {
   clampCursor();
   if (!["j", "k", "ArrowDown", "ArrowUp"].includes(e.key)) goalCol = col;
   ensureVisible(); updateStatus();
-});
+}
 
 
 window.addEventListener("resize", resize);
 resize();
 wrap.focus();
 requestAnimationFrame(render);
-initTreeSitter().then(updateStatus);
+initWorker(); updateStatus(); updateStats();
