@@ -4,6 +4,7 @@ Past, raw, dated. Decisions, rejections, direction changes. Newest first.
 
 ## 2026-12-31
 
+- Three records built and approved by the user.
 - Three records settled: todo is future, current-state is now, dev-log is past.
   Live-features and implemented-features were the same snapshot under two
   confusing names; merged into current-state and deleted.
