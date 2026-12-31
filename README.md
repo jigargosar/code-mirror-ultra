@@ -17,8 +17,9 @@ cd C:\Users\jigar\projects\code-mirror-power
 pnpm start
 ```
 
-That serves the editor at http://localhost:5199. Leave it running; Vite
-reloads changed code by itself. Stop it with Ctrl+C.
+That serves the editor at http://localhost:5199 and opens it in the browser.
+The terminal shows each step as it runs: pull, install, then Vite. Leave it
+running; Vite reloads changed code by itself. Stop it with Ctrl+C.
 
 If `git pull` stops with a conflict or uncommitted changes, `pnpm start`
 stops there too and does not start the server. Commit or set aside your
