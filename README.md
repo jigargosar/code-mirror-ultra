@@ -21,9 +21,14 @@ That serves the editor at http://localhost:5199 and opens it in the browser.
 The terminal shows each step as it runs: pull, install, then Vite. Leave it
 running; Vite reloads changed code by itself. Stop it with Ctrl+C.
 
-If `git pull` stops with a conflict or uncommitted changes, `pnpm start`
-stops there too and does not start the server. Commit or set aside your
-local changes first, then run it again.
+Guardrails in `pnpm start`:
+
+1. Wrong branch: warns and stops, so it never runs the wrong code.
+2. Pull fails offline or GitHub is unreachable: warns and continues with
+   the local code.
+3. Pull leaves a merge conflict: stops and names the conflicted files.
+4. Install or Vite fails: stops and names the step. A busy port 5199 means
+   an old dev server is still running; stop it with Ctrl+C.
 
 For the desktop app, the NW.js SDK must provide a global `nw` command on
 PATH. NW.js is never installed into this project.
