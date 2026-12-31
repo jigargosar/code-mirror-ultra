@@ -1,52 +1,40 @@
 # UltimateEditor — tree-sitter spike
 
-Riskiest first: tree-sitter integration. Mock data, single buffer, insert mode only.
+Riskiest first: tree-sitter integration. Mock data, single buffer.
 No IO, no tabs, no search, no indent logic, no which-key, no command mode.
 
 ## Run
 
-WASM is base64-embedded in `*.wasm.b64.js` (the GitHub push route is text-only),
-so everything is bundled locally, no CDN. Serve over http anyway (ES modules):
-
 ```powershell
 cd spikes\UltimateEditor
-node serve.mjs
+pnpm install
+pnpm dev
 ```
 
-Open `http://localhost:8123/` — 250,000 mock lines by default.
-Smaller: `http://localhost:8123/?lines=50000`.
+Open `http://localhost:8123/?lines=50000` first, then default 250,000 lines.
+Fallback without vite: `node serve.mjs` (serves folder root; src layout needs vite, so prefer pnpm dev).
+
+## Keys
+
+Starts in NORMAL. `h j k l` arrows, `0 $ w b gg G`, counts (`500G`, `10j`, `3dd`),
+Ctrl+d/u half page. `i a o O A I` insert, Esc normal. `dd yy p P x`,
+`u` undo, Ctrl+r redo. `v V` visual, then `d y c x`, Esc cancels.
+Insert: typing, Enter, Backspace, Delete, Tab = 2 spaces.
 
 ## What is in
 
-- Canvas viewport-sliced render, monospace, gutter, wheel scroll, click to place cursor.
-- Tree-sitter (web-tree-sitter 0.27.3 + tree-sitter-javascript grammar, both WASM
-  bundled in this folder, no CDN): full parse on load, incremental reparse on edit
-  via `tree.edit` with byte/point ranges, debounced 120 ms so typing never blocks.
-  Undo/redo restore a lines snapshot and trigger a full reparse (debounced).
-- Basic token colours from tree-sitter captures, visible rows only:
-  keyword / identifier / property / function / string / comment / number.
-- Insert mode only: typing, Enter, Backspace, Delete, Tab = 2 spaces,
-  arrows/Home/End/PageUp/PageDown.
-- Snapshot undo/redo (lines-array copy, cap 200): Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z.
-- Status bar: Ln/Col, FPS + draw ms, initial parse ms, last reparse ms, tree ok/ERROR.
+- Vite project: `package.json`, `vite.config.js` (port 8123), `src/main.js`, `src/style.css`.
+- Canvas viewport-sliced render, monospace, gutter, wheel, click.
+- Tree-sitter WASM bundled in `src/` (base64, no CDN): full parse on load,
+  incremental reparse via `tree.edit`, debounced 120 ms. Undo/redo full reparse.
+- Token colours from captures, visible rows: keyword/identifier/property/function/string/comment/number.
+- Snapshot undo (lines-array copy, cap 200).
+- Status: mode, Ln/Col, FPS + draw ms, parse ms, reparse ms, tree ok/ERROR.
 
-## Measured (Muse workspace VM, 1.5 CPU — your desktop will differ)
+## Measured (Muse VM, weak CPU — desktop will differ)
 
-Headless node + web-tree-sitter, same mock generator:
+50k: parse 948 ms, reparse 31 ms. 250k: parse 3,789 ms, reparse 102–147 ms.
 
-- 50k lines (1.48 MB): parse 948 ms, incremental reparse 31 ms.
-- 250k lines (7.46 MB): parse 3,789 ms, incremental reparse 102–147 ms.
-- Viewport captures (~60 rows): ~1 ms.
+## Gaps
 
-Incremental reparse at 250k is not sub-ms in this VM, hence the 120 ms debounce:
-edits apply instantly, tree catches up, status shows "(pending)".
-Initial parse of 250k lines takes seconds here — `?lines=50000` while testing feel.
-
-## Known gaps
-
-- No visual mode / AceJump yet (next), no selection at all.
-- Undo snapshot is a full lines-array copy per edit (~250k pointers); fine for spike.
-- Byte offsets assume ASCII mock data (column = byte offset). Real UTF-8 needs
-  byte-length accounting per line.
-- Captures recomputed when viewport rows change; no capture invalidation beyond that.
-- Grammar is JavaScript; mock data is JS-shaped on purpose.
+No AceJump/search/IO/tabs yet. ASCII byte offsets. Undo snapshot full array copy.
