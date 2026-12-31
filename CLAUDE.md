@@ -23,9 +23,10 @@ Work out the meaning behind what the user says. Their examples show the intent; 
 - Rule: use the global `nw` command. Never install NW.js into the project.
 - Shape modules so that a small change stays in one place. What a module exposes should be small compared to what it hides. Splitting and merging are both only means to that.
 - Testing: run `pnpm typecheck` after every change. After a larger change, also run the interface in NW.js over CDP with text-only output, so the user does not have to test it. No screenshots unless the user asks.
+- Rule: every push asks the user for permission, so double-check before pushing: reread the full diff, run typecheck (and build when code or config changed), confirm only the intended files are included, and batch a task into one push instead of several.
 - After the check passes, reread the whole change and look for bugs that still compile: focus, key conflicts, undo, stale state, and work that finishes after the user has moved on.
 - Basic everyday features come first. When a feature makes the code complex, drop it and pick another.
-- Finish the editing experience before packaging and GitHub. The README waits until then too.
+- Finish the editing experience before packaging. GitHub and the README are done; keep the README current when commands change.
 
 # Autoload
 
