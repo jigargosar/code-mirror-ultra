@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal 50k-Line Modal Canvas Editor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header id="toolbar">
+    <div class="group">
+      <span id="mode-badge" class="mode-normal">NORMAL</span>
+      <span id="file-label">synthetic_50k.ts</span>
+    </div>
+    <div class="group">
+      <label class="btn" for="file-input">Open Local File</label>
+      <input id="file-input" type="file" hidden />
+      <button id="regen-btn" class="btn" type="button">Regenerate 50k</button>
+    </div>
+    <div class="group telemetry">
+      <span id="pos-stat">Ln 1, Col 1</span>
+      <span id="lines-stat">50,000 lines</span>
+      <span id="fps-stat">-- FPS (-- ms)</span>
+    </div>
+  </header>
+
+  <main id="editor-wrap">
+    <canvas id="editor-canvas"></canvas>
+    <div id="scrollbar-track">
+      <div id="scrollbar-thumb"></div>
+    </div>
+  </main>
+
+  <footer id="helpbar">
+    <span><strong>Normal:</strong> h/j/k/l move &bull; 0/$ line bounds &bull; w/b word &bull; gg/G top/bottom &bull; i/a/o insert &bull; dd delete line &bull; Ctrl+d/u half-page</span>
+    <span><strong>Insert:</strong> Esc to Normal &bull; Enter newline &bull; Backspace delete</span>
+  </footer>
+
+  <script src="editor.js"></script>
+</body>
+</html>

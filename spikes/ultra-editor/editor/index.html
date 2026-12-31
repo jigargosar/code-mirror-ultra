@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultra Editor</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main id="editor-wrap" tabindex="0">
+    <canvas id="editor-canvas"></canvas>
+    <div id="scrollbar-track"><div id="scrollbar-thumb"></div></div>
+    <div id="hud">
+      <span id="mode-badge"></span>
+      <span id="cmd-display" hidden></span>
+      <span class="sep">|</span>
+      <span id="file-label" title="Current buffer"></span>
+      <span class="sep">|</span>
+      <span id="pos-stat"></span>
+      <span class="sep">|</span>
+      <span id="search-stat" hidden></span>
+      <span id="fps-stat">-- FPS (-- ms)</span>
+      <span class="sep">|</span>
+      <label class="hud-btn" for="file-input" title="Open local file or drag-and-drop">Open</label>
+      <input id="file-input" type="file" hidden />
+      <button id="regen-btn" class="hud-btn" type="button" title="Regenerate 50,000 synthetic lines">50k</button>
+      <button id="bench-btn" class="hud-btn" type="button" title="Run automated 50k scroll + edit stress benchmark">Test</button>
+    </div>
+    <div id="toast" hidden></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

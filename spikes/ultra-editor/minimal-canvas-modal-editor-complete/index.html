@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal 50k-Line Modal Canvas Editor (Complete)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="editor-wrap" tabindex="0">
+    <canvas id="editor-canvas"></canvas>
+
+    <!-- Hidden textarea proxy for native OS copy/paste & IME composition -->
+    <textarea id="ime-proxy" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+    <!-- Native custom scrollbar -->
+    <div id="scrollbar-track">
+      <div id="scrollbar-thumb"></div>
+    </div>
+
+    <!-- Compact floating HUD with telemetry, jump status & controls -->
+    <div id="hud">
+      <span id="mode-badge" class="mode-normal">NORMAL</span>
+      <span id="cmd-display" hidden></span>
+      <span class="sep">|</span>
+      <span id="file-label" title="Current buffer">synthetic_50k.ts</span>
+      <span class="sep">|</span>
+      <span id="pos-stat">Ln 1 / 50,000, Col 1</span>
+      <span class="sep">|</span>
+      <span id="search-stat" hidden></span>
+      <span id="fps-stat">-- FPS (-- ms)</span>
+      <span class="sep">|</span>
+      <label class="hud-btn" for="file-input" title="Open local file or drag-and-drop">Open</label>
+      <input id="file-input" type="file" hidden />
+      <button id="regen-btn" class="hud-btn" type="button" title="Regenerate 50,000 synthetic lines">50k</button>
+      <button id="bench-btn" class="hud-btn" type="button" title="Run automated 50k scroll + edit stress benchmark">Test</button>
+    </div>
+
+    <!-- Benchmark / Notification Toast -->
+    <div id="toast" hidden></div>
+  </main>
+
+  <script src="editor.js"></script>
+</body>
+</html>
