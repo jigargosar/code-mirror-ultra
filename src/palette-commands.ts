@@ -4,6 +4,7 @@ import type { EditorView } from '@codemirror/view'
 import { fontSets, showFonts, toggleRelativeNumbers, toggleWrap, type FontSet } from './appearance'
 import { effectNames, playEffect } from './celebrate'
 import type { App } from './commands'
+import { flipKnob, knobs } from './knobs'
 import type { PaletteEntry } from './palette'
 import { saveSettings, settings } from './settings'
 import { changeCase, sortLines } from './text-commands'
@@ -135,6 +136,16 @@ export function createPaletteEntries(view: EditorView, { pickers, code, ...app }
         },
         { label: 'Fold all', hint: 'Space z m', run: () => foldAll(view) },
         { label: 'Unfold all', hint: 'Space z r', run: () => unfoldAll(view) },
+        {
+            label: 'Knobs',
+            items: () =>
+                Object.values(knobs).map((knob) => ({
+                    label: knob.label,
+                    hint: knob.value === 'A' ? `A ${knob.a}` : `B ${knob.b}`,
+                    keepOpen: true,
+                    run: () => flipKnob(knob),
+                })),
+        },
         { label: 'Shortcuts', hint: 'Space ?', run: app.openCheatSheet },
     ]
 }

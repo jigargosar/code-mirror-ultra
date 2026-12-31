@@ -1,9 +1,9 @@
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
     <div class="flex h-screen flex-col">
-        <header class="flex items-center gap-1 bg-panel px-4 py-2 text-sm">
+        <header class="flex items-center gap-2 bg-panel px-4 py-2 text-sm">
+            <button id="cmp" title="code-mirror-power — Space menu" class="shrink-0 rounded px-2 py-1 text-xs font-bold tracking-widest text-yellow-300 hover:bg-raised">CMP</button>
             <nav id="tabs" aria-label="Open files" class="mr-auto flex min-w-0 gap-1 overflow-x-auto"></nav>
-            <button id="commands" class="rounded px-2 py-1 hover:bg-raised">Commands</button>
-            <button id="shortcuts" class="rounded px-2 py-1 hover:bg-raised">Shortcuts</button>
+            <button id="help" title="Help — shortcuts" aria-label="Help" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base font-bold text-yellow-300 hover:bg-raised">?</button>
         </header>
         <main class="relative min-h-0 flex-1">
             <div id="editor" class="h-full"></div>
@@ -11,7 +11,6 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </main>
         <footer class="flex h-8 items-stretch bg-panel text-sm">
             <span id="mode" class="flex min-w-20 items-center justify-center bg-mode px-3 font-semibold text-page"></span>
-            <button id="menu" class="px-3 hover:bg-raised">Menu</button>
             <div id="vim-bar" class="flex min-w-0 flex-1 items-center px-2 font-mono"></div>
             <span id="notice" role="status" class="max-w-[50vw] truncate px-3 leading-8"></span>
             <span id="matches" class="flex items-center px-3 text-muted"></span>

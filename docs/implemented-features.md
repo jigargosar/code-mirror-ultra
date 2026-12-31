@@ -77,8 +77,8 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 
 ## Command palette
 
-1. Opens with Ctrl+Shift+P, `Space Space` or the Commands button
-2. Commands: Open file, New file, Rename file, Delete file, Save, Close file, Search all files, Outline, Rename symbol, Format, Sort lines, Upper case, Lower case, Remove trailing spaces, Theme, Fonts, Text size, Line wrap, Relative line numbers, Vim keys, Celebrations, Reduce motion, Play an effect, Fold all, Unfold all and Shortcuts
+1. Opens with Ctrl+Shift+P or `Space Space`
+2. Commands: Open file, New file, Rename file, Delete file, Save, Close file, Search all files, Outline, Rename symbol, Format, Sort lines, Upper case, Lower case, Remove trailing spaces, Theme, Fonts, Text size, Line wrap, Relative line numbers, Vim keys, Celebrations, Reduce motion, Play an effect, Fold all, Unfold all, Knobs and Shortcuts
 3. Nested menus, with Backspace or the menu path to go back
 4. Typing a submenu name shows its choices directly, such as `theme`, `reduce` or `play fireworks`
 5. Search words can match different parts of the full command name
@@ -91,8 +91,8 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 
 1. Space menu for frequent commands, in a tall panel on the right, with submenus, usable by key or mouse
 2. Space commands for files, search, outline, jump labels, code help, undo and redo, clipboard, selection, comment, format, multiple cursors, find and replace, go to line, line actions, folding, problems and shortcuts
-3. Menu button, which also works with Vim off
-4. Cheat sheet, opened with `Space ?` or the Shortcuts button. Its Space menu list is generated from the commands
+3. CMP button at the top left, which also works with Vim off
+4. Cheat sheet, opened with `Space ?` or the ? button at the top right. Its Space menu list is generated from the commands
 5. Global keys: Ctrl+P open file, Ctrl+Shift+P all commands, Ctrl+Shift+F search all files, Ctrl+S save, F2 rename symbol, F12 go to definition and Shift+F12 references
 
 ## Look and settings
@@ -110,6 +110,7 @@ Automatic celebration triggers are coded, but they are not verified yet, so cele
 4. Automatic celebrations wait for a 2.5-second pause in typing and show the reason in the bottom bar
 5. Celebrations can be turned on or off
 6. Reduce motion can follow the system, always reduce, or never reduce. It limits automatic celebrations only
+7. AB knobs in the palette under Knobs: Celebrations speed A normal / B fast. CMP shows CMP·B while any knob is on B; knobs reset to A on reload
 
 ## App
 

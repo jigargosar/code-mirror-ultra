@@ -14,6 +14,7 @@ This is a living doc. Update it in the same commit as any change to behavior or 
 6. [theme.ts](../src/theme.ts) styles CodeMirror with color variables, which come from [themes](../src/themes/index.ts). Page colors and font sets are in [global.css](../src/global.css).
 7. [package.json](../package.json) is also the NW.js manifest for the built app. [nw-dev](../nw-dev/package.json) is the manifest that opens the dev server.
 8. [celebrate.ts](../src/celebrate.ts) holds the particle effects and automatic milestone checks. Manual effects always play; automatic effects follow the Reduce motion setting.
+9. [knobs.ts](../src/knobs.ts) holds AB knobs, one switch per feature: A normal, B testing variant. They stay in releases, hidden by obscurity in the palette, and reset to A on reload. CMP shows CMP·B while any knob is on B.
 
 The other files in `src` each hold one small feature, named by the file.
 
@@ -30,7 +31,7 @@ Copy a file in `src/themes`, change the name and colors, and add it to the list 
 1. Dark themes only.
 2. The Vim mode colors the cursor, the active line number and the mode label. Each theme picks its own three colors.
 3. The Space menu is a tall panel on the right.
-4. Space opens the menu only in Normal and Visual mode, and only when Vim is not waiting for the rest of a command. With Vim off, use the Menu button.
+4. Space opens the menu only in Normal and Visual mode, and only when Vim is not waiting for the rest of a command. With Vim off, click CMP at the top left.
 5. Fonts load from Google Fonts while this is a prototype. There are two sets: Atkinson Hyperlegible Next and Mono, or Instrument Sans with JetBrains Mono.
 6. All files stay in memory until the user asks for real files.
 7. Closing a tab never loses text. The file and its unsaved changes stay in memory.

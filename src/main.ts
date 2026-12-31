@@ -10,6 +10,7 @@ import { languageOf } from './language'
 import { element } from './layout'
 import { createLeader } from './leader'
 import { mockFiles } from './mock-files'
+import { anyKnobOnB, onKnobsChange } from './knobs'
 import { createPalette } from './palette'
 import { createPaletteEntries } from './palette-commands'
 import { createPickers } from './pickers'
@@ -109,10 +110,19 @@ window.addEventListener(
     },
     { capture: true },
 )
-element('menu').addEventListener('click', () => leader.open())
-element('commands').addEventListener('click', () => openPalette())
+const cmp = element<HTMLButtonElement>('cmp')
+const renderCmp = () => {
+    const onB = anyKnobOnB()
+    cmp.textContent = onB ? 'CMP·B' : 'CMP'
+    cmp.classList.toggle('bg-yellow-300', onB)
+    cmp.classList.toggle('text-black', onB)
+    cmp.classList.toggle('text-yellow-300', !onB)
+}
+renderCmp()
+onKnobsChange(renderCmp)
+cmp.addEventListener('click', () => leader.open())
 element('problems').addEventListener('click', () => openLintPanel(view))
-element('shortcuts').addEventListener('click', openCheatSheet)
+element('help').addEventListener('click', openCheatSheet)
 cheatSheet.addEventListener('close', () => view.focus())
 document.fonts.addEventListener('loadingdone', () => view.requestMeasure())
 

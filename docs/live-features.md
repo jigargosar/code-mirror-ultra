@@ -115,8 +115,8 @@ surround cannot take an `a` text object yet.
 
 Live. Checked in the browser for the keep-open behaviour:
 
-1. Palette opens with Ctrl+Shift+P, `Space Space` or the Commands button, with
-   26 root commands
+1. Palette opens with Ctrl+Shift+P or `Space Space`, with
+   27 root commands
 2. Typing a submenu name shows its choices directly, such as `theme`,
    `reduce` or `play fireworks`. Search words can match different parts of
    the full command name
@@ -130,7 +130,7 @@ Live. Checked in the browser for the keep-open behaviour:
    including inside nested menus
 7. Space menu for frequent commands in a right-side panel, by key or mouse,
    with submenus for go/code, multiple cursors, search, line, fold and
-   problems. The Menu button works with Vim off too
+   problems. The CMP button at the top left works with Vim off too
 8. Cheat sheet (`Space ?`) generated from the same command list
 9. Global keys: Ctrl+P open file, Ctrl+Shift+P all commands, Ctrl+Shift+F
    search all files, Ctrl+S save, F2 rename symbol, F12 definition,
@@ -161,6 +161,10 @@ Live:
    waiting for a 2.5-second pause and showing the reason in the bottom bar
 3. Live: celebrations on/off, and reduce motion as Follow system, On or Off.
    Reduce motion limits automatic celebrations only
+4. Live: AB knobs in the palette under Knobs, hidden by obscurity and kept
+   in releases. Celebrations speed A normal / B fast (5 typed characters,
+   300ms pause, 30s break). CMP shows CMP·B while any knob is on B.
+   Knobs reset to A on reload
 
 ## Not live yet
 

@@ -1,15 +1,20 @@
 import { diagnosticCount } from '@codemirror/lint'
 import { EditorView, type ViewUpdate } from '@codemirror/view'
 import confetti from 'canvas-confetti'
+import { knobs } from './knobs'
 import { settings } from './settings'
 import { notify } from './status-bar'
 
-/** Celebrations wait for a pause this long, so they never interrupt typing. */
-const pauseMs = 2500
-const breakMs = 25 * 60_000
-
-const typedMilestones = [100, 500, 1000, 2500, 5000]
-const lineMilestones = [50, 100, 250, 500, 1000, 2500, 5000]
+// A normal / B fast, flipped by the Celebrations speed knob in the palette.
+const params = () =>
+    knobs.celebrationsSpeed.value === 'B'
+        ? { pauseMs: 300, breakMs: 30_000, typedMilestones: [5, 10, 20], lineMilestones: [5, 10, 20] }
+        : {
+              pauseMs: 2500,
+              breakMs: 25 * 60_000,
+              typedMilestones: [100, 500, 1000, 2500, 5000],
+              lineMilestones: [50, 100, 250, 500, 1000, 2500, 5000],
+          }
 
 const themeColors = () => {
     const style = getComputedStyle(document.documentElement)
@@ -127,7 +132,12 @@ const highest = (milestones: number[], value: number) => milestones.filter((step
 
 /** The one thing worth celebrating at this pause, if any. */
 function findReason(view: EditorView, linesBefore: number): string | undefined {
-    const typedStep = Math.max(highest(typedMilestones, typed), typed >= 5000 ? Math.floor(typed / 5000) * 5000 : 0)
+    const { breakMs, typedMilestones, lineMilestones } = params()
+    const repeatStep = typedMilestones.at(-1)!
+    const typedStep = Math.max(
+        highest(typedMilestones, typed),
+        typed >= repeatStep ? Math.floor(typed / repeatStep) * repeatStep : 0,
+    )
     const lineStep = highest(lineMilestones, view.state.doc.lines)
     const fixed = hadProblems && diagnosticCount(view.state) === 0
     const newTyped = typedStep > celebratedTyped
@@ -137,7 +147,9 @@ function findReason(view: EditorView, linesBefore: number): string | undefined {
 
     if (Date.now() - lastBreak >= breakMs) {
         lastBreak = Date.now()
-        return '25 minutes of work. Good moment for a break'
+        return breakMs >= 60_000
+            ? `${breakMs / 60_000} minutes of work. Good moment for a break`
+            : 'Break reminder (knob B)'
     }
     if (fixed) return 'All problems fixed'
     if (newLines) return `This file passed ${lineStep} lines`
@@ -164,7 +176,7 @@ export function celebrations() {
             if (!reason || !settings.celebrations) return
             notify(reason)
             surprise()
-        }, pauseMs)
+        }, params().pauseMs)
     }
     return EditorView.updateListener.of(listener)
 }

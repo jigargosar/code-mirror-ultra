@@ -62,12 +62,13 @@ PATH. NW.js is never installed into this project.
 
 ## Use
 
-1. Press `Space` in Normal mode to open the Space menu, or use the Menu
-   button.
-2. Press `Ctrl+Shift+P` or `Space Space` for all commands, or use the
-   Commands button.
-3. Press `Space ?` for every shortcut.
-4. Turn Vim keys off or on from the command palette: type `vim`.
+1. Press `Space` in Normal mode to open the Space menu, or click `CMP`
+   at the top left.
+2. Press `Ctrl+Shift+P` or `Space Space` for all commands.
+3. Press `Space ?` or click `?` at the top right for every shortcut.
+4. AB knobs live in the palette under Knobs: type `knobs`. A is normal,
+   B is the testing variant. CMP shows CMP·B while any knob is on B.
+5. Turn Vim keys off or on from the command palette: type `vim`.
 
 ## Docs
 
