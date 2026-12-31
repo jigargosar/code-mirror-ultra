@@ -26,7 +26,8 @@ The order is not a priority.
 2. In-editor logs with full access to internals: command runs, knob flips, celebration triggers and reasons, worker messages, errors. Visual, line-based, inspectable live
 3. Metrics trend lines: small sparkline package or hand-rolled canvas. The measuring itself costs something; treat that cost as the baseline and measure against it
 4. Audit whether CodeMirror 6 is being used properly: extensions, state fields, update listeners, decorations, viewport work. Fix misuse, not just symptoms
-5. Sequential smoke tests run by tools, not by hand: scripted steps through the interface, measured timings, screenshot diffs against a baseline. One run, pass/fail report
+5. WebGPU spike, isolated folder, not wired into the editor: scroll with syntax highlighting through 260k LOC, frame time in ms. Speed, full control over data, no DOM rendering. CodeMirror can stay as backend storage. Spike answers one question: does GPU rendering beat DOM enough to matter
+6. Sequential smoke tests run by tools, not by hand: scripted steps through the interface, measured timings, screenshot diffs against a baseline. One run, pass/fail report
 
 ## Maybe later
 
