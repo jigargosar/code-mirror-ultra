@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebGPU Full-Viewport Modal Editor (50k Lines)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="editor-wrap" tabindex="0">
+    <canvas id="gpu-canvas"></canvas>
+
+    <div id="scrollbar-track">
+      <div id="scrollbar-thumb"></div>
+    </div>
+
+    <!-- Minimal floating HUD overlay (keeps editor 100% full-viewport) -->
+    <div id="hud">
+      <span id="mode-badge" class="mode-normal">NORMAL</span>
+      <span id="cmd-display" hidden></span>
+      <span class="sep">|</span>
+      <span id="pos-stat">Ln 1 / 50,000, Col 1</span>
+      <span class="sep">|</span>
+      <span id="fps-stat">-- FPS (-- ms)</span>
+      <span class="sep">|</span>
+      <span id="quad-stat">0 quads</span>
+      <span class="sep">|</span>
+      <label class="hud-btn" for="file-input" title="Open local file or drag-and-drop onto canvas">Open</label>
+      <input id="file-input" type="file" hidden />
+      <button id="regen-btn" class="hud-btn" type="button" title="Regenerate 50,000 synthetic lines">50k</button>
+    </div>
+
+    <div id="error-banner" hidden></div>
+  </main>
+
+  <script src="webgpu-editor.js"></script>
+</body>
+</html>
