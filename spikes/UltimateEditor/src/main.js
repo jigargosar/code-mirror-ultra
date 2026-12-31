@@ -59,13 +59,6 @@ const templates = [
   i => `}`,
 ];
 let lines = Array.from({ length: LINE_COUNT }, (_, i) => templates[i % templates.length](i));
-let offsets = new Uint32Array(LINE_COUNT + 1);
-function rebuildOffsets(from = 0) {
-  // Resizing zeroes the array: prefix offsets would be lost, so rebuild all.
-  if (offsets.length !== lines.length + 1) { offsets = new Uint32Array(lines.length + 1); from = 0; }
-  for (let i = from; i < lines.length; i++) offsets[i + 1] = offsets[i] + lines[i].length + 1;
-}
-rebuildOffsets();
 
 let row = 0, col = 0, scrollTop = 0, scrollLeft = 0;
 let width = 0, height = 0, charWidth = 8.4, dpr = 1;
@@ -162,7 +155,6 @@ function applyEdit(r1, c1, r2, c2, text, recordUndo = true, groupKey = null) {
     redoStack = [];
   }
   lines.splice(r1, r2 - r1 + 1, ...inserted);
-  rebuildOffsets(r1);
   queueEdit({ r1, c1, r2, c2, text });
   row = newEndRow; col = newEndCol;
   clampCursor(); ensureVisible();
