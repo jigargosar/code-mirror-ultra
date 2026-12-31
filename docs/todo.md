@@ -20,6 +20,11 @@ The order is not a priority.
 3. Split and join arguments (mini.splitjoin)
 4. `saaw`: the second `a` is read as "this line", so surround cannot take an `a` text object yet
 
+## Wishlist
+
+1. Live performance readout in the editor: FPS, frame time, CPU-ish load, long tasks. Some things are either frozen or not working, and it must be visible, not guessed
+2. In-editor logs with full access to internals: command runs, knob flips, celebration triggers and reasons, worker messages, errors. Visual, line-based, inspectable live
+
 ## Maybe later
 
 1. Restyled find and replace panel
