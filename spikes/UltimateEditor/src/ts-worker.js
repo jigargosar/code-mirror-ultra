@@ -110,10 +110,22 @@ const b64ToBytes = b64 => {
 };
 async function compileStreaming(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`fetch ${url} -> HTTP ${res.status} (run pnpm ultimate to generate public/wasm/)`);
-  // compileStreaming requires Content-Type: application/wasm; Vite serves
-  // public/*.wasm with that MIME. Wrong MIME throws here, visibly.
-  return WebAssembly.compileStreaming(res);
+  // Record exactly what the server sent, so a streaming failure is
+  // diagnosable from the pasted diagnostics alone (status, MIME, URL).
+  const contentType = res.headers.get("content-type");
+  const where = `url=${res.url || url} status=${res.status} content-type=${contentType ?? "(none)"}`;
+  if (!res.ok) throw new Error(`fetch ${url} -> HTTP ${res.status} (run pnpm ultimate to generate public/wasm/) [${where}]`);
+  // compileStreaming requires Content-Type: application/wasm exactly.
+  // vite.config.js sets it explicitly; if anything else arrives, say so
+  // with evidence instead of Chrome's bare MIME error.
+  if (contentType !== "application/wasm") {
+    throw new Error(`wasm streaming MIME wrong: expected application/wasm [${where}]`);
+  }
+  try {
+    return await WebAssembly.compileStreaming(res);
+  } catch (e) {
+    throw new Error(`${e?.message || e} [${where}]`);
+  }
 }
 async function loadModules(forceBase64) {
   const t0 = performance.now();

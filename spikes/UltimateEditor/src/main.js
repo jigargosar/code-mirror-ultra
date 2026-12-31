@@ -23,10 +23,15 @@ function showError(context, err) {
   item.className = "error-item";
   const text = document.createElement("pre");
   text.textContent = `ERROR [${context}] ${msg}\n${stack}`;
+  // Same Copy diagnostics as the stats panel: one copy place, full JSON
+  // including this error, so evidence is one click from the banner too.
+  const copyBtn = document.createElement("button");
+  copyBtn.textContent = "Copy diagnostics";
+  copyBtn.onclick = () => copyDiagnostics(copyBtn);
   const btn = document.createElement("button");
   btn.textContent = "dismiss";
   btn.onclick = () => { item.remove(); if (!errorsEl.children.length) errorsEl.hidden = true; };
-  item.append(text, btn);
+  item.append(text, copyBtn, btn);
   errorsEl.appendChild(item);
 }
 window.addEventListener("error", e => showError("window.onerror", e.error || e.message));
